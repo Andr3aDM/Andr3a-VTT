@@ -193,8 +193,9 @@ La parte sinistra della Console del Master è progettata per lasciare tutto il p
 
 - **Intestazione compatta su 1 riga:** `Andr3a VTT 1.5`, pulsante lingua **🇮🇹 IT / 🇬🇧 EN** e link compatto **☕ Ko-fi**.
 - **⚔️ Tracker Iniziativa** subito sotto, seguito dalla barra dello strumento attivo (**🛠️ …**) con il **selettore di layout** (salvato automaticamente nel browser):
-  - **📐 Barra Icone (predefinito):** i 10 strumenti base e le 4 azioni rapide (Nebbia e Pulizia Disegni) stanno in una barra verticale sottile (46 px) fissa sul bordo sinistro, sempre a un clic; l'intera barra laterale è dedicata al pannello Token aperto in un blocco unico.
-  - **📋 Con Testo:** gli stessi strumenti compaiono in una griglia compatta a 2 colonne con **icona + etichetta leggibile** subito sotto il Tracker, liberando 46 px in larghezza per la mappa. La griglia resta sempre aperta anche quando selezioni o cambi token, e può essere arrotolata o srotolata in qualsiasi momento con il pulsante manuale **▴ Riduci / ▾ Apri**. In questa vista il pannello Token si organizza in **3 sotto-tab** (**⚔️ Combat**, **✨ Auree/Stati**, **⚙️ Dettagli**) con il nome del token in intestazione, mantenendo zero scroll anche con tutti gli strumenti aperti.
+  - **📐 Barra Icone (predefinito):** i 10 strumenti base e le 4 azioni rapide (Nebbia e Pulizia Disegni) stanno in una barra verticale sottile (46 px) fissa sul bordo sinistro, sempre a un clic.
+  - **📋 Con Testo:** gli stessi strumenti compaiono in una griglia compatta a 2 colonne con **icona + etichetta leggibile** subito sotto il Tracker, liberando 46 px in larghezza per la mappa. La griglia resta sempre aperta anche quando selezioni o cambi token, e può essere arrotolata o srotolata in qualsiasi momento con il pulsante manuale **▴ Riduci / ▾ Apri**.
+- **Selettore Vista Tokens indipendente** (a fianco dell'intestazione **Tokens**, salvato separatamente): puoi combinare liberamente qualsiasi layout strumenti con **📄 Pagina Unica** (tutti i controlli del token insieme senza tab) oppure **📑 Schede (Tab)** (**⚔️ Combat**, **✨ Auree/Stati**, **⚙️ Dettagli** con il nome del token in intestazione).
 
 ### 6.2 Strumenti Base
 
@@ -204,6 +205,8 @@ La parte sinistra della Console del Master è progettata per lasciare tutto il p
 | ⭕ | **Seleziona (Lazo)** | Disegna un'area per selezionare più token e sagome insieme e muoverli in gruppo. |
 | ⊞ | **Allinea Griglia** | Vedi cap. 5.4. |
 | 📏 | **Metro (ft/m)** | Trascina per misurare: mostra piedi, metri e caselle (1 casella = 5 ft = 1,5 m). |
+| 👣 | **Passi (Drag Ruler)** | Attiva/disattiva il righello automatico al trascinamento (spento di default; 0% CPU a riposo). In D&D 5e legge la velocità dalla scheda (e il volo se in quota) colorando la linea in **Verde** (`≤ 1×`), **Ambra** (`≤ 2× Scatto`) e **Rosso** (`> 2× Oltre!`); in modalità *Libero* o su 7th Sea/NCS resta **Azzurro neutro**. Tenendo **Shift** durante il drag si attiva al volo in modalità Libera anche da spento. `Spazio`/clic destro fissa una curva, `Backspace` la rimuove, `Esc` annulla il movimento; su tablet compare una mini-barra touch multi-dito durante il drag. Le opzioni `Velocità 5e / Libero` e diagonali (`5-5-5`, `5-10-5`, `Euclidea`) si trovano in *Libreria Token*. |
+| 🎭 | **Scena (Teatro della Mente)** | Commuta in 1 clic tra mappa tattica e **Modalità Scena** (spenta di default, salvabile per singola mappa): mostra la mappa corrente come sfondo illustrato senza griglia con titolo/sottotitolo e le carte-ritratto dei personaggi disposte su una **griglia magnetica invisibile `5×3`** (trascinabili a gruppi/file con anti-sovrapposizione automatica, `Shift` libero e `↺ Riordina`). Supporta la **selezione multipla a Lazo** (trascinando sullo sfondo vuoto per selezionare più carte, aprire il menu di gruppo a sinistra e spostarle insieme), si adatta automaticamente al sistema della campagna (incluse le **barre a progressione di 7th Sea** per Eroi, Malvagi, Sgherri e Mostri), supporta il **Primo Piano (⭐) multiplo**, il cassetto **🎩 Area Segreta** integrato (schiera/parcheggia PNG e mostri in 1 clic), **1 clic** per il menu token a sinistra, **📜 Scheda** (o doppio clic) per aprire la scheda reale sopra la Scena e una **vista TV** completamente pulita. |
 | ✏️ | **Disegna (Tutti)** | Disegno a mano libera visibile a tutti. |
 | 🔏 | **Disegna (Solo DM)** | Disegno a mano libera visibile solo al Master. |
 | 🌫️ / ☀️ | **Aggiungi Nebbia / Cancella Nebbia** | Pennello per coprire o rivelare zone della mappa. |
@@ -213,6 +216,8 @@ La parte sinistra della Console del Master è progettata per lasciare tutto il p
 **Ping:** tieni premuto (circa 0,6 secondi) su un punto della mappa per far comparire un segnale visibile a tutti.
 
 **Azioni rapide in fondo alla barra strumenti:** **☁️ Copri tutto di Nebbia**, **🌤️ Rimuovi tutta la Nebbia**, **🧹 Pulisci Dis. (Pub)** e **🧽 Pulisci Dis. (DM)**.
+
+**↶ Annulla / ↷ Ripristina (Ctrl+Z / Ctrl+Y):** i due pulsanti in fondo alla barra strumenti (o i tasti **Ctrl+Z** e **Ctrl+Y**, anche **Ctrl+Maiusc+Z**) annullano e ripristinano le ultime azioni su nebbia e disegni: tratti di Aggiungi/Cancella Nebbia, Copri/Rimuovi tutta la Nebbia, disegni Tutti e Solo DM, Pulisci Pub/DM. La nebbia torna esattamente com'era anche sugli schermi dei giocatori. Vengono ricordate le ultime 15 azioni; un'azione nuova cancella i "ripristina" e cambiando mappa lo storico riparte da zero. Se annulli un **Pulisci**, i tratti disegnati nel frattempo dai giocatori restano. Mentre scrivi in un campo di testo (chat, note) Ctrl+Z annulla il testo, non la mappa.
 
 ### 6.3 Nebbia di guerra
 
@@ -250,6 +255,7 @@ Selezionando un token sulla mappa si apre il pannello **🎯 Token Selezionato**
 - **📋 Duplica** (anche Ctrl+D), **👁️ Visib.** (mostra/nasconde ai giocatori), **⚔️ + Iniz.** (aggiunge al tracker, anche a Sequenza 7th Sea già avviata).
 - **🗑️ Mappa** toglie il token solo dalla mappa attuale; **🗑️ Campagna** lo elimina definitivamente dal roster salvato della campagna.
 - **📜 Mostro / Antagonista** apre la scheda creatura/antagonista assegnata (nascosto nei sistemi senza compendio mostri come NCS); **🧙 Scheda PG** apre la scheda del personaggio (cap. 15, 16 e 17).
+- **🪽 Quota / Volo e 🧭 Direzione (*Facing*):** imposta l'altitudine (`+30 ft` / `+9 m` con `− / + / ✕`, mostrando l'ombra di volo sotto la pedina e il badge integrato nelle pillole) e la direzione verso cui guarda il token (8 direzioni cardinali ruotabili a passi di `45°` con `↺ / ↻`).
 - **🕵️ Area Segreta + tendina `🗺️ Mappa` / `🌍 Campagna`:** sposta subito il token selezionato nell'Area Segreta nella destinazione scelta (cap. 7.4).
 
 ### 7.3 Spostamento e protezione dai bordi
@@ -331,19 +337,24 @@ Si apre con **⚔️ Tracker Iniziativa** in alto. Questo capitolo descrive il t
 
 **🎲 Pannello Dadi** (presente sia per il Master sia per i giocatori):
 
-- Clicca i dadi (d4, d6, d8, d10, d12, d20, d100) per comporre il tiro: puoi mescolare dadi diversi.
+- Clicca i dadi (d4, d6, d8, d10, d12, d20, d100) per comporre il tiro: puoi mescolare dadi diversi o lanciare più dadi dello stesso tipo.
+- **Selettore `Normale | ✨ Vant. | 💢 Svant.`:** in modalità Vantaggio o Svantaggio lancia automaticamente `2d20`, applica il modificatore al dado scelto (`max` o `min`), evidenzia il risultato vincente in chat (barrando quello scartato) e viene ricordato da **🔄 Ripeti**.
 - **Modificatore** e **Applica a:** *Al Totale* (es. danni) oppure *A ciascun dado*.
-- **🎲 Tira Dadi**, **🔄 Ripeti** per rifare l'ultimo tiro, **✕ Azzera** per svuotare.
-- Il 20 naturale viene evidenziato (**★ Naturale 20! ★**).
+- **🎲 Dadi 3D Leggeri** (nel riquadro dedicato del Pannello Dadi, attivabile/disattivabile per singolo dispositivo e finestra):
+  - Poliedri 3D nativi (`d4`–`d100`) disegnati su un livello trasparente sopra la mappa (`pointer-events: none`, zero librerie esterne, **0% CPU a riposo**).
+  - Intercettano automaticamente **tutti i tiri** (Pannello Dadi libero, Scheda PG e Compendio 5e, Rischi `d10` di 7th Sea e Conflitti `d6` nei 4 colori di Non Cedere al Sonno) mostrando in cima esattamente il numero calcolato e un banner riepilogativo con modificatore e risultato.
+  - Include **🔊 Suono** (clic sintetizzato Web Audio) e scelta del **colore personale dei dadi** (7 preset + selettore libero) salvato per giocatore e visibile a tutti i compagni che hanno i Dadi 3D attivi.
+- **🎲 Tira Dadi**, **🔄 Ripeti** per rifare l'ultimo tiro, **✕ Azzera** per svuotare (riporta anche su `Normale`).
+- Il 20 naturale viene evidenziato (**★ Naturale 20! ★**) e l'1 naturale segnalato (**⚠ Naturale 1! ⚠**).
 
-**💬 Storico Tiri (chat):** raccoglie tutti i tiri, compresi quelli dalle schede, dai compendi e dai conflitti di Non Cedere al Sonno. I tiri del Master sono **segreti** per impostazione predefinita: spunta **Invia a Player** per mostrarli ai giocatori. Ogni tiro compare una sola volta, anche se arriva da più canali.
+**💬 Chat & Storico Tiri:** raccoglie tutti i tiri (inclusi quelli dalle schede, dai compendi e dai conflitti di Non Cedere al Sonno) e i **messaggi testuali** tra Master e giocatori. I tiri del Master sono **segreti** per impostazione predefinita: spunta **Invia a Player** per mostrarli ai giocatori. Dal selettore **Destinatario (`A:`)** puoi scrivere a **👥 Tutti**, **🔒 Solo Master** (lato giocatore) oppure inviare un **sussurro privato (*Whisper*)** a un singolo giocatore connesso (evidenziato in viola e visibile solo a mittente e destinatario). Ogni tiro compare una sola volta, anche se arriva da più canali.
 
 ---
 
 ## 12. Immagini condivise (handout)
 
 1. Carica l'immagine con **🖼️ Condividi Immagine Handout** (pannello Mappa & Griglia).
-2. Nella finestra **Immagine Condivisa** premi **Trasmetti ai Giocatori**: l'immagine compare su tutti gli schermi in una finestra che ciascuno può spostare e ingrandire.
+2. Scegli il destinatario (**👥 Tutti** oppure un **singolo giocatore connesso** per un indizio segreto privato) e premi **Trasmetti**: l'immagine compare solo sugli schermi selezionati in una finestra spostabile e ridimensionabile.
 3. **Chiudi per Tutti** la ritira. L'opzione *Comanda Posizione* è ancora in fase di rifinitura.
 
 ---
@@ -387,6 +398,7 @@ Si apre con il pulsante 🛠️ o il tasto **H**:
 | ✏️ Disegna | Disegno a mano libera visibile a tutti |
 | 🧹 | Cancella solo i tuoi disegni |
 | 📏 Metro | Misura distanze |
+| 👣 Passi | Attiva/disattiva il righello al trascinamento (Drag Ruler; spento di default, oppure tieni **Shift** durante il drag) |
 | ⚡ Laser | Puntatore laser |
 | 📐 ⭕ ➖ 🔲 | Crea Cono, Sfera, Linea, Quadrato |
 | ✨ Evoca | Evoca un token (cap. 14.3) |
@@ -398,7 +410,7 @@ Il ping funziona come per il Master: tieni premuto sulla mappa.
 ### 14.2 Token e magie del giocatore
 
 - Un clic su un token apre le sue opzioni, un doppio clic apre direttamente la scheda (PG o creatura).
-- **Opzioni Token** (sui token che controlli): apertura della scheda PG o della scheda creatura, aura con raggio, colore, durata ed evidenziazione, durata del token e **✕ Congeda Evocazione**.
+- **Opzioni Token** (sui token che controlli): apertura della scheda PG o della scheda creatura, aura con raggio, colore, durata ed evidenziazione, **🪽 Quota / Volo**, **🧭 Direzione (*Facing*)**, durata del token, spunta **📏 Righello al trascinamento** e **✕ Congeda Evocazione**. In **Modalità Scena**, hai sempre anche il pulsante rapido **📜 La mia Scheda** (e un clic sulla tua carta PG apre subito la scheda).
 - **Opzioni Magia AoE** (sulle tue sagome): dimensione, spessore, rotazione, colore, durata, evidenziazione ed **Elimina Magia**.
 
 ### 14.3 Evocazioni
@@ -469,6 +481,7 @@ In una campagna 7th Sea il pannello token nasconde i campi propri della 5e (CA, 
 - Ogni **5 ferite** si subisce una **Ferita Drammatica** (fino a 4, oppure 5 con il Vantaggio *Duro da Uccidere*). Le Ferite Drammatiche si attivano e disattivano da sole quando le ferite salgono o scendono.
 - Effetti: **1ª** +1 dado ai Rischi, **2ª** i nemici ottengono 2 dadi in più contro l'Eroe, **3ª** i tuoi 10 esplodono, **4ª** l'Eroe è **Inerme**.
 - **+1 Ferita / −1**, e **Azzera** a fine Scena d'Azione: cancella le ferite ordinarie mantenendo le Ferite Drammatiche.
+- **Selettore rapido `−1 / +1` nel pannello Token Selezionato a sinistra (solo campagne 7th Sea):** selezionando un token sulla mappa, il riquadro salute si adatta automaticamente a 7th Sea mostrando i tasti `−1` / `+1` Ferite, le pillole delle Soglie Drammatiche (e `Azzera` ferite ordinarie) per Eroi/Malvagi/Mostri oppure `−1` / `+1` Forza per le Squadre di Sgherri, sincronizzati in tempo reale con scheda, barra sul canvas e Sequenza d'Azione (senza toccare D&D 5e o NCS).
 - **Cedi (+1 PE):** quando l'Eroe cede alla propria Superbia riceve un Punto Eroe.
 - **Barre dedicate sui token sulla mappa** (visibili sia al Master sia ai Giocatori senza esporre gli statblock segreti):
   - **🦸 Eroi (PG):** barra segmentata in **4 Soglie Drammatiche** (o **5** con *Duro da Uccidere*) con riempimento ad accumulo da sinistra a destra e contatori ad alto contrasto nei segmenti (`1`, `2`, `3`, `💀`).
@@ -690,8 +703,10 @@ Nelle campagne NCS compare il pannello delle **due Coppe** (salvato nella campag
 | Tasto destro o centrale + trascina | Sposta la mappa |
 | Trascinamento su area vuota (strumento Muovi) | Sposta la mappa |
 | Tenere premuto ~0,6 s | Ping |
-| Shift al rilascio di un token | Posizionamento libero, senza aggancio alla griglia |
+| Shift al rilascio di un token | Posizionamento libero senza aggancio alla griglia (e attiva al volo il Drag Ruler in modalità Libera azzurra anche da spento) |
+| Spazio / Tasto destro (durante il drag) | Aggiunge una curva (waypoint) al Drag Ruler (`Backspace` la rimuove, `Esc` annulla il movimento) |
 | Shift + clic | Aggiunge alla selezione |
+| Ctrl + Z / Ctrl + Y | Annulla / Ripristina nebbia di guerra e disegni (Master) |
 | Ctrl + D | Duplica il token selezionato (Master) |
 | Ctrl + V | Incolla un'immagine token o il testo di una scheda nel compendio |
 | Doppio clic su un token | Apre la scheda PG o la scheda creatura |
@@ -860,8 +875,9 @@ The left side of the GM Console is designed so the **Selected Token** panel fits
 
 - **Single-row compact header:** `Andr3a VTT 1.5`, **🇮🇹 IT / 🇬🇧 EN** language toggle and compact **☕ Ko-fi** button.
 - **⚔️ Initiative Tracker** right below, followed by the active-tool bar (**🛠️ …**) with the **layout selector** (saved automatically in the browser):
-  - **📐 Icon Rail (default):** the 10 base tools and 4 quick Fog/Clear actions sit in a slim 46 px vertical rail on the left edge, always one click away; the full sidebar is dedicated to the Selected Token panel open in one block.
-  - **📋 With Labels:** the exact same tools move into a compact 2-column grid with **icon + readable label** right under the Tracker, freeing 46 px of extra map width. The grid always stays open even when selecting or switching tokens, and can be collapsed or expanded manually at any time with **▴ Collapse / ▾ Expand**. In this mode the Selected Token panel switches to **3 compact sub-tabs** (**⚔️ Combat**, **✨ Auras/Status**, **⚙️ Details**) with the token name shown in the header, keeping zero scroll even with all tools open.
+  - **📐 Icon Rail (default):** the 10 base tools and 4 quick Fog/Clear actions sit in a slim 46 px vertical rail on the left edge, always one click away.
+  - **📋 With Labels:** the exact same tools move into a compact 2-column grid with **icon + readable label** right under the Tracker, freeing 46 px of extra map width. The grid always stays open even when selecting or switching tokens, and can be collapsed or expanded manually at any time with **▴ Collapse / ▾ Expand**.
+- **Independent Tokens View selector** (next to the **Tokens** header, saved separately): freely combine either tool layout with **📄 Single Page** (all token controls together without tabs) or **📑 Tabs View** (**⚔️ Combat**, **✨ Auras/Status**, **⚙️ Details** with the token name in the header).
 
 ### 6.2 Base tools
 
@@ -871,6 +887,8 @@ The left side of the GM Console is designed so the **Selected Token** panel fits
 | ⭕ | **Lasso Select** | Draw an area to select several tokens and shapes and move them together. |
 | ⊞ | **Align Grid** | See ch. 5.4. |
 | 📏 | **Ruler (ft/m)** | Drag to measure: shows feet, metres and squares (1 square = 5 ft = 1.5 m). |
+| 👣 | **Steps (Drag Ruler)** | Toggles the automatic drag ruler (off by default; 0% CPU at rest). In D&D 5e it reads token speed from the sheet (and fly speed when elevated) colouring the path **Green** (`≤ 1×`), **Amber** (`≤ 2× Dash`) and **Red** (`> 2× Over!`); in *Free* mode or in 7th Sea/NCS it stays **neutral blue**. Holding **Shift** while dragging activates it on the fly in Free mode even when switched off. `Space`/right-click drops a waypoint, `Backspace` removes it, `Esc` cancels the drag; on tablets a multi-touch HUD bar appears during the drag. `5e Speed / Free` and diagonal rules (`5-5-5`, `5-10-5`, `Euclidean`) live in the *Token Library*. |
+| 🎭 | **Scene (Theater of the Mind)** | Switches in 1 click between tactical map and **Scene Mode** (off by default, saved per map): displays the current map as a gridless full-screen backdrop with optional title/subtitle and interactive portrait cards on an **invisible `5×3` snap grid** (freely draggable into rows or groups with automatic anti-overlap, `Shift` for free placement and `↺ Reset Layout`). Supports **Lasso multi-selection** (drag on the empty backdrop to select multiple cards, open the left group sidebar and drag them together), automatically adapts to the campaign system (including **7th Sea progression wound bars** for Heroes, Villains, Brutes and Monsters), supports **multi-character Spotlight (⭐)**, an integrated **🎩 Secret Area** drawer (deploy/stash NPCs & monsters in 1 click), **1-click** left-sidebar token selection, **📜 Sheet** (or double-click) to open real sheets above the Scene, and a clean **TV view**. |
 | ✏️ | **Draw (Everyone)** | Freehand drawing visible to all. |
 | 🔏 | **Draw (GM only)** | Freehand drawing visible only to the GM. |
 | 🌫️ / ☀️ | **Add Fog / Erase Fog** | Brush to cover or reveal map areas. |
@@ -880,6 +898,8 @@ The left side of the GM Console is designed so the **Selected Token** panel fits
 **Ping:** press and hold (about 0.6 seconds) on a map point to show a signal to everyone.
 
 **Quick actions at the bottom of the tool rail:** **☁️ Cover Fog**, **🌤️ Clear Fog**, **🧹 Clear Pub** and **🧽 Clear DM**.
+
+**↶ Undo / ↷ Redo (Ctrl+Z / Ctrl+Y):** the two buttons at the bottom of the tool rail (or **Ctrl+Z** and **Ctrl+Y**, also **Ctrl+Shift+Z**) undo and redo the latest fog and drawing actions: Add/Erase Fog strokes, Cover/Clear Fog, Public and GM-only drawings, Clear Pub/DM. The fog returns exactly as it was on the players' screens too. The last 15 actions are kept; a new action clears the redo list and switching map starts the history from scratch. If you undo a **Clear**, strokes drawn by players in the meantime stay. While typing in a text field (chat, notes) Ctrl+Z undoes the text, not the map.
 
 ### 6.3 Fog of war
 
@@ -917,6 +937,7 @@ Selecting a token opens the **🎯 Token Selezionato** panel in the left sidebar
 - **📋 Duplicate** (also Ctrl+D), **👁️ Visib.** (show/hide to players), **⚔️ + Init.** (add to tracker, including into an active 7th Sea Sequence).
 - **🗑️ Mappa** removes the token from the current map only; **🗑️ Campagna** permanently deletes it from the campaign's saved roster.
 - **📜 Monster / Antagonist** opens the assigned creature/antagonist sheet (hidden in systems without a monster compendium such as NCS); **🧙 PC Sheet** opens the character sheet (ch. 15, 16 and 17).
+- **🪽 Elevation / Flying & 🧭 Facing:** sets token altitude (`+30 ft` / `+9 m` via `− / + / ✕`, rendering a flying drop-shadow under the token and an integrated badge among condition pills) and facing direction (8 compass directions rotatable in `45°` steps via `↺ / ↻`).
 - **🕵️ Secret Area + `🗺️ Map` / `🌍 Campaign` selector:** immediately stashes the selected token into the chosen Secret Area tab (ch. 7.4).
 
 ### 7.3 Moving and map-edge protection
@@ -998,19 +1019,24 @@ Opened with **⚔️ Tracker Iniziativa** at the top. This chapter describes the
 
 **🎲 Dice panel** (available to both GM and players):
 
-- Click the dice (d4, d6, d8, d10, d12, d20, d100) to build the roll: different dice can be mixed.
+- Click the dice (d4, d6, d8, d10, d12, d20, d100) to build the roll: mix different dice or roll multiples of the same die.
+- **`Normal | ✨ Adv. | 💢 Dis.` selector:** Advantage or Disadvantage automatically rolls `2d20`, applies the modifier to the kept die (`max` or `min`), highlights the kept roll in chat (striking through the discarded one), and is remembered by **🔄 Repeat**.
 - **Modifier** and **Apply to:** *Total* (e.g. damage) or *Each die*.
-- **🎲 Roll**, **🔄 Repeat** to redo the last roll, **✕ Reset** to clear.
-- A natural 20 is highlighted (**★ Naturale 20! ★**).
+- **🎲 Lightweight 3D Dice** (dedicated box inside the Dice Panel, toggleable independently per device and window):
+  - Native 3D polyhedra (`d4`–`d100`) rendered on a transparent overlay above the map (`pointer-events: none`, zero external libraries, **0% CPU at rest**).
+  - Automatically animates **all rolls** (free Dice Panel, 5e PC Sheet & Compendium, 7th Sea `d10` Risks, and Don't Rest Your Head 4-colour `d6` conflicts) landing face-up on the exact rolled numbers with a summary pill showing modifier and total.
+  - Includes **🔊 Sound** (synthesised Web Audio clack) and **personal dice colour** (7 presets + custom colour picker), saved per player and shown to teammates who have 3D Dice enabled.
+- **🎲 Roll**, **🔄 Repeat** to redo the last roll, **✕ Reset** to clear (also resets back to `Normal`).
+- Natural 20s (**★ Naturale 20! ★**) and natural 1s (**⚠ Naturale 1! ⚠**) are highlighted.
 
-**💬 Roll history (chat):** collects every roll, including those from sheets, compendiums and Don't Rest Your Head conflicts. GM rolls are **secret** by default: tick **Invia a Player** to show them to players. Every roll appears only once, even if it arrives through more than one channel.
+**💬 Chat & Roll history:** collects every roll (including sheets, compendiums and Don't Rest Your Head conflicts) as well as **text chat** between GM and players. GM rolls are **secret** by default: tick **Invia a Player** to show them to players. Using the **Recipient (`To:`)** selector you can message **👥 Everyone**, **🔒 GM Only** (from a player) or send a **private Whisper** to a single connected player (highlighted in purple and visible only to sender and recipient). Every roll appears only once, even if it arrives through more than one channel.
 
 ---
 
 ## 12. Shared images (handouts)
 
 1. Load the image with **🖼️ Condividi Immagine Handout** (Map & Grid panel).
-2. In the **Immagine Condivisa** window press **Trasmetti ai Giocatori**: the image appears on every screen in a window each person can move and zoom.
+2. Choose the recipient (**👥 Everyone** or a **single connected player** for a private clue) and press **Broadcast**: the image appears only on the selected screens in a movable, zoomable window.
 3. **Chiudi per Tutti** withdraws it. The *Comanda Posizione* option is still being refined.
 
 ---
@@ -1054,6 +1080,7 @@ Opened with the 🛠️ button or the **H** key:
 | ✏️ Draw | Freehand drawing visible to all |
 | 🧹 | Clears only your drawings |
 | 📏 Ruler | Measures distances |
+| 👣 Steps | Toggles the Drag Ruler (off by default, or hold **Shift** while dragging) |
 | ⚡ Laser | Laser pointer |
 | 📐 ⭕ ➖ 🔲 | Create Cone, Sphere, Line, Square |
 | ✨ Summon | Summons a token (ch. 14.3) |
@@ -1065,7 +1092,7 @@ Pings work as for the GM: press and hold on the map.
 ### 14.2 Player tokens and spells
 
 - A click on a token opens its options; a double-click opens its sheet directly (PC or creature).
-- **Token options** (on tokens you control): open the PC sheet or creature sheet, aura with radius, colour, duration and highlight, token duration and **✕ Dismiss Summon**.
+- **Token options** (on tokens you control): open the PC sheet or creature sheet, aura with radius, colour, duration and highlight, **🪽 Elevation / Flying**, **🧭 Facing**, token duration, **📏 Drag Ruler** toggle and **✕ Dismiss Summon**. In **Scene Mode**, a quick **📜 My Sheet** button is always on screen (and clicking your PC card opens your sheet immediately).
 - **AoE spell options** (on your shapes): size, width, rotation, colour, duration, highlight and **Delete Spell**.
 
 ### 14.3 Summons
@@ -1136,6 +1163,7 @@ In a 7th Sea campaign the token panel hides 5e-specific fields (AC, temporary HP
 - Every **5 wounds** the Hero takes a **Dramatic Wound** (up to 4, or 5 with the *Hard to Kill / Duro da Uccidere* Advantage). Dramatic Wounds switch on and off by themselves as wounds go up or down.
 - Effects: **1st** +1 die on Risks, **2nd** villains get 2 extra dice against the Hero, **3rd** your 10s explode, **4th** the Hero is **Helpless**.
 - **+1 Ferita / −1**, and **Azzera** at the end of an Action Scene: clears ordinary wounds while keeping Dramatic Wounds.
+- **Quick `−1 / +1` selector in the left Selected Token panel (7th Sea campaigns only):** when selecting a token on the map, the health box adapts automatically to 7th Sea with `−1` / `+1` Wounds buttons, Dramatic Wound threshold pills (plus ordinary wound reset) for Heroes/Villains/Monsters, or `−1` / `+1` Strength for Brute Squads — synced live with the sheet, canvas bar, and Action Sequence (zero impact on 5e or NCS).
 - **Cedi (+1 PE):** when the Hero gives in to their Hubris they gain a Hero Point.
 - **Dedicated canvas token bars** (visible to both GM and Players without leaking hidden statblocks):
   - **🦸 Heroes (PCs):** segmented bar with **4 Dramatic Wound thresholds** (or **5** with *Hard to Kill*), filling left-to-right with high-contrast counters inside segments (`1`, `2`, `3`, `💀`).
@@ -1357,8 +1385,10 @@ In NCS campaigns the **two Coin Pools** panel appears (saved in the campaign and
 | Right or middle button + drag | Pan the map |
 | Drag on empty area (Move tool) | Pan the map |
 | Hold ~0.6 s | Ping |
-| Shift when releasing a token | Free placement, no grid snapping |
+| Shift when releasing a token | Free placement, no grid snapping (also activates the neutral-blue Drag Ruler on the fly even when switched off) |
+| Space / Right-click (while dragging) | Drops a Drag Ruler waypoint (`Backspace` removes it, `Esc` cancels the move) |
 | Shift + click | Add to selection |
+| Ctrl + Z / Ctrl + Y | Undo / Redo fog of war and drawings (GM) |
 | Ctrl + D | Duplicate the selected token (GM) |
 | Ctrl + V | Paste a token image or statblock text into the compendium |
 | Double-click a token | Opens the PC sheet or creature sheet |

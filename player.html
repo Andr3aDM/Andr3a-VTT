@@ -105,7 +105,7 @@
 
     
     <!-- PLAYER TOKEN PANEL -->
-    <div id="player-token-panel" style="display:none; position: absolute; right: 20px; top: 20px; z-index: 1000; background: rgba(34, 34, 34, 0.9); border: 2px solid #ffcc00; border-radius: 8px; padding: 10px; color: white; width: 205px; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+    <div id="player-token-panel" style="display:none; position: absolute; right: 20px; top: 20px; z-index: 1000; background: rgba(34, 34, 34, 0.94); border: 2px solid #ffcc00; border-radius: 8px; padding: 10px; color: white; width: 230px; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
         <strong style="color: #ffcc00; display:block; margin-bottom:8px;">Opzioni Token</strong>
         
         <button id="pbtn-open-pcsheet" type="button" style="width: 100%; padding: 7px 6px; margin-bottom: 10px; background: #6a1b9a; color: #ffd54f; border: 1px solid #ab47bc; border-radius: 5px; font-weight: bold; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;" title="Apri la Scheda del tuo Personaggio">🧙 Apri Scheda PG</button>
@@ -134,11 +134,50 @@
             <span data-i18n="Evidenzia token nell'area">🎯 Evidenzia token nell'area</span>
         </label>
 
+        <div id="ptoken-marks-controls" style="border-top: 1px solid #444; padding-top: 8px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px;">
+            <div>
+                <label style="font-size:11.5px; color:#38bdf8; font-weight:bold; display:block; margin-bottom:3px;">🪽 Quota / Volo:</label>
+                <div style="display: flex; gap: 3px; align-items: center;">
+                    <button id="pbtn-token-elev-minus" type="button" style="width: 24px; min-width: 24px; height: 24px; padding: 0; margin: 0; background: #2c2c2c; color: #e2e8f0; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 13px; flex-shrink: 0;" title="Diminuisci quota">−</button>
+                    <input type="number" id="ptoken-elevation" step="5" placeholder="0" style="flex: 1; width: 48px; min-width: 40px; height: 24px; padding: 2px 3px; margin: 0; background: #1c1c1c; color: #e0f2fe; border: 1px solid #555; border-radius: 3px; font-size: 12px; text-align: center; font-weight: bold; box-sizing: border-box;" title="Quota / Altitudine del token (0 o vuoto = a terra)">
+                    <button id="pbtn-token-elev-plus" type="button" style="width: 24px; min-width: 24px; height: 24px; padding: 0; margin: 0; background: #2c2c2c; color: #e2e8f0; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 13px; flex-shrink: 0;" title="Aumenta quota">+</button>
+                    <select id="ptoken-elev-unit" style="width: 44px; min-width: 44px; height: 24px; padding: 1px 2px; margin: 0; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px; cursor: pointer; flex-shrink: 0;" title="Unità di misura della quota">
+                        <option value="ft">ft</option>
+                        <option value="m">m</option>
+                    </select>
+                    <button id="pbtn-token-elev-clear" type="button" style="width: 24px; min-width: 24px; height: 24px; padding: 0; margin: 0; background: #2a2222; color: #fca5a5; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 11px; flex-shrink: 0;" title="Azzera quota (a terra)">✕</button>
+                </div>
+            </div>
+            <div>
+                <label style="font-size:11.5px; color:#fbbf24; font-weight:bold; display:block; margin-bottom:3px;">🧭 Direzione:</label>
+                <div style="display: flex; gap: 3px; align-items: center;">
+                    <select id="ptoken-facing" style="flex: 1; width: auto; min-width: 0; height: 24px; padding: 1px 4px; margin: 0; background: #1c1c1c; color: #fef08a; border: 1px solid #555; border-radius: 3px; font-size: 11.5px; cursor: pointer;" title="Direzione verso cui guarda il token (opzionale)">
+                        <option value="">— Nessuna</option>
+                        <option value="N">↑ N</option>
+                        <option value="NE">↗ NE</option>
+                        <option value="E">→ E</option>
+                        <option value="SE">↘ SE</option>
+                        <option value="S">↓ S</option>
+                        <option value="SW">↙ SW</option>
+                        <option value="W">← W</option>
+                        <option value="NW">↖ NW</option>
+                    </select>
+                    <button id="pbtn-token-facing-left" type="button" style="width: 24px; height: 24px; padding: 0; background: #2c2c2c; color: #fef08a; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 13px; flex-shrink: 0;" title="Ruota -45°">↺</button>
+                    <button id="pbtn-token-facing-right" type="button" style="width: 24px; height: 24px; padding: 0; background: #2c2c2c; color: #fef08a; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 13px; flex-shrink: 0;" title="Ruota +45°">↻</button>
+                    <button id="pbtn-token-facing-clear" type="button" style="width: 24px; height: 24px; padding: 0; background: #2a2222; color: #fca5a5; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 11px; flex-shrink: 0;" title="Rimuovi direzione">✕</button>
+                </div>
+            </div>
+        </div>
+
         <div id="ptoken-duration-row" style="border-top: 1px solid #444; padding-top: 8px; margin-bottom: 10px;">
             <label for="ptoken-duration" style="font-size:12px; color:#b388ff; font-weight:bold; display:block; margin-bottom:4px;">⏳ Durata Token/Evoc. (Round):</label>
             <input type="number" id="ptoken-duration" min="0" placeholder="∞ (Permanente)" style="width: 100%; box-sizing: border-box; background: #222; color: white; border: 1px solid #5a4b7c; border-radius: 4px; padding: 4px; font-size:12px;" title="Numero di round prima che il token/evocazione svanisca automaticamente (vuoto o 0 = Permanente)">
         </div>
         
+        <label style="font-size:11.5px; color:#7dd3fc; display:flex; align-items:center; gap:6px; cursor:pointer; margin-bottom:8px;" title="Mostra la distanza durante il trascinamento di un token (Spazio/Tasto destro = curva, Shift = libero, Esc = annulla)">
+            <input type="checkbox" id="ptoken-drag-ruler-toggle" style="width:auto; margin:0; cursor:pointer;">
+            <span>📏 Righello al trascinamento</span>
+        </label>
         <button id="pbtn-dismiss-token" type="button" style="display:none; width: 100%; padding: 6px; background: #c62828; color: white; border: none; border-radius:4px; font-weight:bold; font-size:12px; cursor: pointer; margin-bottom: 6px;">✕ Congeda Evocazione</button>
         <button id="pbtn-close-token" style="width: 100%; padding: 5px; background: #555; color: white; border: none; cursor: pointer; border-radius:4px;">Chiudi</button>
     </div>
@@ -259,6 +298,7 @@
         <button class="ptool-btn" data-tool="draw" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;" title="Disegna (Pubblico)">✏️</button>
         <button id="pbtn-clear-my-drawings" type="button" style="background:none; border:none; color:white; font-size:19px; cursor:pointer;" title="Cancella i miei disegni a mano libera">🧹</button>
         <button class="ptool-btn" data-tool="ruler" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;" title="Metro">📏</button>
+        <button id="pbtn-drag-ruler-toggle" type="button" style="background:none; border:none; border-bottom: 2px solid transparent; color:#7dd3fc; opacity:0.4; font-size:18px; cursor:pointer; padding:2px 3px;" title="Righello al trascinamento (ON/OFF — oppure tieni Shift mentre trascini un token)">👣</button>
         <button class="ptool-btn" data-tool="laser" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;" title="Puntatore Laser">⚡</button>
         <div style="width: 1px; height: 30px; background: #555; margin: 0 5px;"></div>
         <button id="pbtn-cone" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;" title="Crea Cono">📐</button>
@@ -352,12 +392,25 @@
         </div>
     </div>
 
-    <div id="chat-panel" style="display:none; position: absolute; bottom: 70px; left: 180px; background: rgba(20, 20, 20, 0.95); border: 2px solid #2196f3; border-radius: 8px; padding: 10px; color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.6); z-index: 1000; width: 310px; height: 260px; flex-direction: column; font-family: sans-serif; box-sizing: border-box;">
+    <div id="chat-panel" style="display:none; position: absolute; top: max(12px, calc(100vh - 385px)); left: 180px; background: rgba(20, 20, 20, 0.95); border: 2px solid #2196f3; border-radius: 8px; padding: 10px; color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.6); z-index: 1000; width: 320px; height: 315px; min-width: 270px; min-height: 220px; resize: both; overflow: hidden; flex-direction: column; font-family: sans-serif; box-sizing: border-box;">
         <div id="chat-panel-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #444; padding-bottom: 5px; margin-bottom: 6px; cursor: move;">
-            <strong style="color: #2196f3; font-size: 13px;">💬 Storico Tiri</strong>
+            <strong style="color: #2196f3; font-size: 13px;">💬 Chat &amp; Tiri</strong>
             <button id="btn-close-chat" type="button" style="background: none; border: none; color: #aaa; cursor: pointer; font-size: 14px; padding: 0 4px;" title="Chiudi Chat">✕</button>
         </div>
         <ul id="chat-log" style="list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px;"></ul>
+        <div id="chat-composer" style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #383838; padding-top: 6px; margin-top: 6px;">
+            <div style="display: flex; align-items: center; gap: 5px;">
+                <span style="font-size: 10.5px; color: #94a3b8; white-space: nowrap;">A:</span>
+                <select id="chat-target-select" style="flex: 1; min-width: 0; margin: 0; padding: 2px 5px; height: 22px; background: #111; color: #e2e8f0; border: 1px solid #444; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Destinatario del messaggio">
+                    <option value="all">👥 Tutti</option>
+                    <option value="dm">🔒 Solo Master</option>
+                </select>
+            </div>
+            <div style="display: flex; align-items: center; gap: 4px;">
+                <input type="text" id="chat-text-input" maxlength="500" placeholder="Scrivi un messaggio..." autocomplete="off" style="flex: 1; min-width: 0; margin: 0; padding: 4px 7px; height: 26px; background: #111; color: #fff; border: 1px solid #555; border-radius: 4px; font-size: 12px;">
+                <button id="btn-send-chat" type="button" style="background: #0288d1; color: #fff; border: none; border-radius: 4px; padding: 0 10px; height: 26px; font-size: 12px; font-weight: bold; cursor: pointer; flex-shrink: 0;" title="Invia messaggio">➤</button>
+            </div>
+        </div>
     </div>
 
     <!-- Pannello Audio Player -->
@@ -467,9 +520,9 @@
         </div>
     </div>
 
-    <script src="https://unpkg.com/peerjs@1.5.1/dist/peerjs.min.js"></script>
+    <script src="js/vendor/peerjs.min.js?v=151"></script>
     <script src="js/ui_dialogs.js?v=2"></script>
-    <script src="js/engine.js?v=159"></script>
+    <script src="js/engine.js?v=160"></script>
     <script src="js/network.js?v=14"></script>
     <script src="js/dice.js?v=128"></script>
     <script src="js/audio.js?v=120"></script>
@@ -491,9 +544,12 @@
     <script src="js/systems/ncs/coins.js?v=2"></script>
     <!-- /modulo:ncs -->
     <script src="js/diagnostica.js?v=1"></script>
-    <script src="js/player.js?v=182"></script>
+    <script src="js/player.js?v=187"></script>
+    <script src="js/token_marks.js?v=1"></script>
+    <script src="js/drag_ruler.js?v=2"></script>
+    <script src="js/scene_mode.js?v=6"></script>
     <script src="js/dice3d.js?v=2"></script>
-<script src="js/lang.js?v=44"></script>
+<script src="js/lang.js?v=51"></script>
 
     
 

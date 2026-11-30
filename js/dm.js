@@ -540,6 +540,7 @@ function renderOnlinePlayersList() {
             });
         });
     }
+    if (typeof refreshChatAndHandoutTargets === 'function') refreshChatAndHandoutTargets();
 }
 
 initDiagPlayersToggle();
@@ -621,6 +622,10 @@ if (typeof network.onDisconnect === 'function') {
 
 network.onMessage((data, peerId) => {
     if (data.type === 'PLAYER_READY') {
+        if (peerId === 'local' && data.name) {
+            dmLocalChatPlayers.add(String(data.name).trim());
+        }
+        if (typeof refreshChatAndHandoutTargets === 'function') refreshChatAndHandoutTargets();
         if (peerId === 'local' && typeof showToast === 'function') {
             showToast('🟢 Schermo Giocatore Locale connesso!');
         }
@@ -640,6 +645,9 @@ network.onMessage((data, peerId) => {
         // Invia le immagini dei token dopo 150ms per non intasare la trasmissione iniziale della mappa
         setTimeout(() => {
             syncState(true, true, peerId);
+            if (window.vttSceneMode && typeof window.vttSceneMode.syncToPeer === 'function') {
+                window.vttSceneMode.syncToPeer(peerId);
+            }
         }, 150);
     } else if (data.type === 'DIAG_REPORT_PART') {
         receiveDiagPart(data.payload, peerId);
@@ -730,6 +738,8 @@ network.onMessage((data, peerId) => {
         } else {
             network.send(data);
         }
+    } else if (data.type === 'CHAT_MSG') {
+        handleIncomingChatOnDm(data, peerId);
     } else if (data.type === 'LASER_SYNC') {
         if (!engine.lasers) engine.lasers = [];
         const existing = engine.lasers.find(l => l.id === data.payload.id);
@@ -1113,6 +1123,33 @@ network.onMessage((data, peerId) => {
                 }
             }
             engine.renderAll();
+            syncState(true);
+        }
+    } else if (data.type === 'PLAYER_UPDATE_TOKEN_MARKS') {
+        const p = data.payload || {};
+        const token = engine.tokens.find(t => t.id === p.id);
+        const senderName = (peerId === 'local') ? (p.player || null) : (network.connections[peerId] ? network.connections[peerId].name : null);
+        if (token && (peerId === 'local' || isTokenOwnedBy(token, senderName))) {
+            if (window.vttTokenMarks && typeof window.vttTokenMarks.applyMarksToToken === 'function') {
+                window.vttTokenMarks.applyMarksToToken(token, p);
+            } else {
+                const v = parseFloat(p.elevation);
+                if (Number.isFinite(v) && v !== 0) {
+                    token.elevation = Math.round(v * 10) / 10;
+                    if (p.elevUnit === 'm') token.elevUnit = 'm';
+                    else delete token.elevUnit;
+                } else {
+                    delete token.elevation;
+                    delete token.elevUnit;
+                }
+                if (p.facing) token.facing = String(p.facing).toUpperCase();
+                else delete token.facing;
+            }
+            if (engine.selectedTokenId === token.id && typeof window.updateSelectedTokenControls === 'function') {
+                window.updateSelectedTokenControls(token);
+            }
+            if (currentMapBase64) markMapDirty(true);
+            engine.renderTokensLayer();
             syncState(true);
         }
     } else if (data.type === 'REQUEST_PC_SHEET') {
@@ -1606,6 +1643,9 @@ function syncState(force = false, sendFullImages = false, targetPeerId = null) {
         if (!isSuppressingDirty && currentMapBase64) {
             markMapDirty(true);
         }
+        if (window.vttSceneMode && window.vttSceneMode.isActive()) {
+            window.vttSceneMode.refresh();
+        }
     }
 
     if (sendFullImages && !targetPeerId) {
@@ -1701,6 +1741,9 @@ function syncState(force = false, sendFullImages = false, targetPeerId = null) {
             statblockName: t.statblock ? t.statblock.name : null,
             ...((window.systemManager && typeof window.systemManager.getTokenNetworkMeta === 'function')
                 ? (() => { const m = window.systemManager.getTokenNetworkMeta(t); return m ? { sysMeta: m } : {}; })()
+                : {}),
+            ...((window.vttTokenMarks && typeof window.vttTokenMarks.readNetworkFields === 'function')
+                ? window.vttTokenMarks.readNetworkFields(t)
                 : {}),
             imgKey: imgKey,
             src: isShortUrl ? cleanSrc : null
@@ -2474,6 +2517,7 @@ function getEngineMapState() {
         grid: engine.grid,
         tokens: engine.tokens.map(t => ({...t, imageObj: null})),
         secretTokens: (typeof getSerializedMapSecretTokens === 'function') ? getSerializedMapSecretTokens() : [],
+        sceneMode: (window.vttSceneMode && typeof window.vttSceneMode.serializeForMap === 'function') ? window.vttSceneMode.serializeForMap() : null,
         shapes: engine.shapes,
         initiative: engine.initiative,
         publicStrokes: engine.publicStrokes,
@@ -2735,6 +2779,9 @@ document.getElementById('btn-load-map').addEventListener('click', async () => {
                 // Prima i token dell'Area Segreta di questa mappa: così i PG parcheggiati non vengono riportati in mappa
                 if (typeof loadMapSecretTokensFromState === 'function') {
                     loadMapSecretTokensFromState(state.secretTokens);
+                }
+                if (window.vttSceneMode && typeof window.vttSceneMode.loadFromMap === 'function') {
+                    window.vttSceneMode.loadFromMap(state.sceneMode);
                 }
                 syncCampaignPlayerCharactersToMap();
                 if (typeof rescueOutOfBoundsTokens === 'function') {
@@ -3235,18 +3282,21 @@ document.querySelectorAll('.tool-btn').forEach(btn => {
 });
 
 document.getElementById('btn-reset-fog').addEventListener('click', () => {
-    engine.resetFog();
+    if (window.vttUndo) window.vttUndo.recordFullFog('Copri Nebbia', () => engine.resetFog());
+    else engine.resetFog();
     syncFog();
     markMapDirty(true);
 });
 
 document.getElementById('btn-remove-fog').addEventListener('click', () => {
-    engine.clearFog();
+    if (window.vttUndo) window.vttUndo.recordFullFog('Via Nebbia', () => engine.clearFog());
+    else engine.clearFog();
     syncFog();
     markMapDirty(true);
 });
 
 document.getElementById('btn-clear-drawings-pub').addEventListener('click', () => {
+    if (window.vttUndo) window.vttUndo.recordClear('public', engine.publicStrokes || []);
     engine.publicStrokes = [];
     engine.renderAll();
     syncState(true);
@@ -3256,6 +3306,7 @@ document.getElementById('btn-clear-drawings-pub').addEventListener('click', () =
     }
 });
 document.getElementById('btn-clear-drawings-priv').addEventListener('click', () => {
+    if (window.vttUndo) window.vttUndo.recordClear('private', engine.privateStrokes || []);
     engine.privateStrokes = [];
     engine.renderAll();
     markMapDirty(true);
@@ -4572,6 +4623,22 @@ window.updateSelectedTokenControls = function(ent) {
         tokDur.value = (dLeft !== undefined && dLeft !== null && Number(dLeft) > 0) ? dLeft : '';
     }
 
+    const elevInput = document.getElementById('token-elevation');
+    const elevUnitSel = document.getElementById('token-elev-unit');
+    if (elevUnitSel) {
+        const u = (ent.elevUnit === 'm') ? 'm' : 'ft';
+        elevUnitSel.value = u;
+        if (elevInput) elevInput.step = u === 'm' ? '1.5' : '5';
+    }
+    if (elevInput) {
+        const eVal = Number(ent.elevation);
+        elevInput.value = (Number.isFinite(eVal) && eVal !== 0) ? eVal : '';
+    }
+    const facingSel = document.getElementById('token-facing');
+    if (facingSel) {
+        facingSel.value = ent.facing || '';
+    }
+
     if (typeof window.renderConditionsList === 'function') {
         window.renderConditionsList();
     }
@@ -4701,7 +4768,10 @@ function duplicateSelectedTokens() {
             isEvocation: !!sourceToken.isEvocation,
             evokerName: sourceToken.evokerName || null,
             owner: sourceToken.owner || '',
-            owners: getTokenOwners(sourceToken)
+            owners: getTokenOwners(sourceToken),
+            ...((window.vttTokenMarks && typeof window.vttTokenMarks.readNetworkFields === 'function')
+                ? window.vttTokenMarks.readNetworkFields(sourceToken)
+                : {})
         };
 
         engine.tokens.push(newToken);
@@ -6147,6 +6217,12 @@ function handleStart(e) {
             } else {
                 activeStroke._groupDragOffsets = null;
             }
+            if (window.vttDragRuler) {
+                window.vttDragRuler.start(activeStroke, {
+                    freeMove: !!activeStroke._freeMoveShift,
+                    groupTokens: activeStroke._groupDragOffsets ? activeStroke._groupDragOffsets.map(o => o.token) : null
+                });
+            }
             if (pingTimeout) { clearTimeout(pingTimeout); pingTimeout = null; }
             pendingDeselect = false;
             
@@ -6161,6 +6237,7 @@ function handleStart(e) {
                 activeStroke = null;
                 activeStrokeType = null;
                 clickedTokenForInteraction = null;
+                if (window.vttDragRuler) window.vttDragRuler.end();
                 const pId = 'dm_ping_' + Date.now();
                 window.lastReceivedPingId = pId;
                 engine.pings.push({id: pId, x: pingTargetX, y: pingTargetY, start: Date.now(), color: '#ffcc00'});
@@ -6339,6 +6416,12 @@ function handleStart(e) {
                     activeStroke._groupDragOffsets = null;
                 }
                 
+                if (activeStroke && window.vttDragRuler) {
+                    window.vttDragRuler.start(activeStroke, {
+                        freeMove: !!activeStroke._freeMoveShift,
+                        groupTokens: activeStroke._groupDragOffsets ? activeStroke._groupDragOffsets.map(o => o.token) : null
+                    });
+                }
                 if (engine.selectedTokenId || (engine.selectedTokens && engine.selectedTokens.size > 0)) {
                     const prim = engine.tokens.find(t => t.id === engine.selectedTokenId) || ent;
                     if (window.updateSelectedTokenControls) window.updateSelectedTokenControls(prim);
@@ -6358,6 +6441,7 @@ function handleStart(e) {
                         activeStroke = null;
                         activeStrokeType = null;
                         clickedTokenForInteraction = null;
+                        if (window.vttDragRuler) window.vttDragRuler.end();
                         const pId = 'dm_ping_' + Date.now();
                         window.lastReceivedPingId = pId;
                         engine.pings.push({id: pId, x: pingTargetX, y: pingTargetY, start: Date.now(), color: '#ffcc00'});
@@ -6444,6 +6528,8 @@ function handleStart(e) {
         const shape = document.getElementById('fog-brush-shape').value;
         const size = parseInt(document.getElementById('fog-brush-size').value) || 150;
         activeStroke = [worldPos];
+        // Annulla/Ripristina: copia della nebbia prima del tratto (js/undo_redo.js)
+        if (window.vttUndo) { window.vttUndo.beginFog(currentTool === 'fog-erase' ? 'Cancella Nebbia' : 'Aggiungi Nebbia'); window.vttUndo.trackFog([worldPos], size); }
         engine.drawFogStroke([worldPos, {x: worldPos.x+0.1, y: worldPos.y}], currentTool === 'fog-erase', shape, size);
         engine.renderUI();
         return;
@@ -6584,6 +6670,9 @@ function handleMove(e) {
 
             activeStroke.x = worldPos.x - activeStroke.width/2;
             activeStroke.y = worldPos.y - activeStroke.height/2;
+            if (window.vttDragRuler) {
+                window.vttDragRuler.update(activeStroke, { freeMove: !!activeStroke._freeMoveShift });
+            }
             if (activeStroke._groupDragOffsets && activeStroke._groupDragOffsets.length > 0) {
                 activeStroke._groupDragOffsets.forEach(item => {
                     item.token.x = activeStroke.x + item.dx;
@@ -6716,6 +6805,7 @@ function handleMove(e) {
         const size = parseInt(document.getElementById('fog-brush-size').value) || 150;
         if (!activeStroke || !Array.isArray(activeStroke)) activeStroke = [worldPos];
         activeStroke.push(worldPos);
+        if (window.vttUndo) window.vttUndo.trackFog([worldPos], size);
         engine.drawFogStroke(activeStroke, currentTool === 'fog-erase', shape, size);
         activeStroke = [activeStroke[activeStroke.length-1], worldPos];
         engine.renderUI();
@@ -6865,6 +6955,7 @@ function handleEnd(e) {
 
         // Snap per i token (salvo Shift premuto per movimento fluido libero). Le AoE si muovono liberamente e non si "snappano".
         if (isToken) {
+            const drEnded = window.vttDragRuler ? window.vttDragRuler.end() : null;
             if (typeof clearSecretAreaDragHover === 'function') clearSecretAreaDragHover();
             if (activeStroke._hasMovedDuringDrag && e && typeof isPointOverSecretArea === 'function' && isPointOverSecretArea(e.clientX, e.clientY)) {
                 const draggedList = [activeStroke];
@@ -6898,7 +6989,7 @@ function handleEnd(e) {
                 });
                 needsTokenLayerRender = true;
             } else if (activeStroke._hasMovedDuringDrag) {
-                const isFreeMove = !!(e && e.shiftKey) || !!window._vttShiftDown || !!activeStroke._freeMoveShift;
+                const isFreeMove = !!(e && e.shiftKey) || !!window._vttShiftDown || !!activeStroke._freeMoveShift || !!(drEnded && drEnded.wasFreeMove);
                 const gSize = (engine.grid && engine.grid.size) ? engine.grid.size : 50;
                 const effOffsetX = ((engine.grid && engine.grid.offsetX) || 0) % gSize;
                 const effOffsetY = ((engine.grid && engine.grid.offsetY) || 0) % gSize;
@@ -7038,10 +7129,14 @@ function handleEnd(e) {
         }
         needsUiRender = true;
     } else if (currentTool.startsWith('draw-')) {
+        if (window.vttUndo && activeStroke && Array.isArray(activeStroke.points)) {
+            window.vttUndo.recordStroke(currentTool === 'draw-public' ? 'public' : 'private', activeStroke);
+        }
         syncState(true);
         markMapDirty(true);
         needsFullRender = true;
     } else if (currentTool.startsWith('fog-')) {
+        if (window.vttUndo) window.vttUndo.endFog(currentTool === 'fog-erase' ? 'Cancella Nebbia' : 'Aggiungi Nebbia');
         syncFog();
         markMapDirty(true);
         needsUiRender = true;
@@ -7280,22 +7375,49 @@ document.getElementById('share-image-upload').addEventListener('change', (e) => 
 
 
 document.getElementById('btn-dm-handout-transmit').addEventListener('click', () => {
-    if (engine.sharedImageData) {
-        engine.sharedImageId = 'img_' + Date.now();
-        if (isSyncHandoutActive) {
-            network.send({
-                type: 'HANDOUT_RECT_LIVE',
-                payload: {
-                    ...getDmHandoutRect(),
-                    syncHandout: true
-                }
-            });
-        }
-        syncState(true);
-        if (typeof showToast === 'function') showToast("Immagine trasmessa ai giocatori!");
-    } else {
+    if (!engine.sharedImageData) {
         if (typeof showToast === 'function') showToast("Carica prima un'immagine!");
+        return;
     }
+    const targetSel = document.getElementById('dm-handout-target');
+    const targetId = targetSel ? targetSel.value : 'all';
+    if (targetId && targetId !== 'all') {
+        const found = getDmConnectedChatTargets().find(t => t.id === targetId);
+        if (!found) {
+            const msg = typeof window.t === 'function' ? window.t('⚠️ Destinatario non connesso.') : '⚠️ Destinatario non connesso.';
+            if (typeof showToast === 'function') showToast(msg);
+            refreshChatAndHandoutTargets();
+            return;
+        }
+        const privPayload = {
+            imageId: 'priv_img_' + Date.now(),
+            data: engine.sharedImageData,
+            rect: getDmHandoutRect(),
+            syncHandout: !!isSyncHandoutActive,
+            targetName: found.name
+        };
+        if (sendPrivateToTarget(targetId, { type: 'PRIVATE_HANDOUT', payload: privPayload })) {
+            const pfx = typeof window.t === 'function' ? window.t('🔒 Immagine inviata solo a:') : '🔒 Immagine inviata solo a:';
+            if (typeof showToast === 'function') showToast(`${pfx} ${found.name}`);
+        } else {
+            const msg = typeof window.t === 'function' ? window.t('⚠️ Destinatario non connesso.') : '⚠️ Destinatario non connesso.';
+            if (typeof showToast === 'function') showToast(msg);
+            refreshChatAndHandoutTargets();
+        }
+        return;
+    }
+    engine.sharedImageId = 'img_' + Date.now();
+    if (isSyncHandoutActive) {
+        network.send({
+            type: 'HANDOUT_RECT_LIVE',
+            payload: {
+                ...getDmHandoutRect(),
+                syncHandout: true
+            }
+        });
+    }
+    syncState(true);
+    if (typeof showToast === 'function') showToast("Immagine trasmessa ai giocatori!");
 });
 
 
@@ -7308,6 +7430,14 @@ document.getElementById('btn-dm-handout-close-all').addEventListener('click', ()
     engine.sharedImageData = null;
     document.getElementById('dm-handout-window').style.display = 'none';
     syncState(true);
+    try {
+        if (network.mode === 'host') {
+            for (const k in network.connections) {
+                if (network.connections[k]?.conn?.open) network.connections[k].conn.send({ type: 'PRIVATE_HANDOUT_CLOSE' });
+            }
+        }
+        if (network.bc) network.bc.postMessage({ type: 'PRIVATE_HANDOUT_CLOSE' });
+    } catch (e) {}
     if (typeof showToast === 'function') showToast("Immagine rimossa per tutti.");
 });
 
@@ -7319,14 +7449,14 @@ const dmHandoutHeader = document.getElementById('dm-handout-header');
 if (dmHandoutHeader) {
     dmHandoutHeader.style.touchAction = 'none';
     dmHandoutHeader.addEventListener('mousedown', (e) => {
-        if (e.target.tagName.toLowerCase() === 'button' || e.target.closest('button') || e.target.closest('label')) return;
+        if (e.target.tagName.toLowerCase() === 'button' || e.target.tagName.toLowerCase() === 'select' || e.target.closest('button') || e.target.closest('label') || e.target.closest('select')) return;
         isDraggingHandoutDM = true;
         const rect = dmHandoutWindow.getBoundingClientRect();
         handoutDMOffsetX = e.clientX - rect.left;
         handoutDMOffsetY = e.clientY - rect.top;
     });
     dmHandoutHeader.addEventListener('touchstart', (e) => {
-        if (e.target.tagName.toLowerCase() === 'button' || e.target.closest('button') || e.target.closest('label')) return;
+        if (e.target.tagName.toLowerCase() === 'button' || e.target.tagName.toLowerCase() === 'select' || e.target.closest('button') || e.target.closest('label') || e.target.closest('select')) return;
         if (!e.touches || e.touches.length !== 1) return;
         if (e.cancelable) e.preventDefault();
         isDraggingHandoutDM = true;
@@ -7889,6 +8019,7 @@ function renderSecretAreaUI() {
     const total = mCnt + cCnt;
 
     const dockBadge = document.getElementById('secret-area-dock-badge');
+    if (window.vttSceneMode && window.vttSceneMode.isActive()) window.vttSceneMode.refresh();
     if (dockBadge) {
         dockBadge.textContent = String(total);
         dockBadge.style.display = total > 0 ? 'inline-flex' : 'none';
@@ -8319,3 +8450,360 @@ function renderSecretAreaUI() {
 
     applyLayout(false);
 })();
+
+// =========================================================================
+// CHAT TESTUALE, SUSSURRI PRIVATI (WHISPER) E DESTINATARI HANDOUT (DM)
+// =========================================================================
+const dmLocalChatPlayers = new Set();
+const dmSeenChatIds = new Set();
+
+function getDmConnectedChatTargets() {
+    const list = [];
+    const seen = new Set();
+    for (const pid in (network.connections || {})) {
+        const entry = network.connections[pid];
+        if (entry && entry.name && entry.conn && entry.conn.open) {
+            const clean = entry.name.trim();
+            const low = clean.toLowerCase();
+            if (clean && !seen.has(low)) {
+                seen.add(low);
+                list.push({ id: pid, name: clean, isLocal: false });
+            }
+        }
+    }
+    dmLocalChatPlayers.forEach(name => {
+        const clean = String(name || '').trim();
+        const low = clean.toLowerCase();
+        if (clean && !seen.has(low)) {
+            seen.add(low);
+            list.push({ id: 'local:' + clean, name: clean, isLocal: true });
+        }
+    });
+    return list;
+}
+
+function refreshChatAndHandoutTargets() {
+    const targets = getDmConnectedChatTargets();
+    const tFn = (s) => (typeof window.t === 'function') ? window.t(s) : s;
+    ['chat-target-select', 'dm-handout-target'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value || 'all';
+        sel.innerHTML = '';
+        const optAll = document.createElement('option');
+        optAll.value = 'all';
+        optAll.textContent = tFn('👥 Tutti');
+        sel.appendChild(optAll);
+        targets.forEach(p => {
+            const o = document.createElement('option');
+            o.value = p.id;
+            o.textContent = `🔒 ${p.name}`;
+            sel.appendChild(o);
+        });
+        if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+        else sel.value = 'all';
+    });
+    const names = targets.map(p => p.name);
+    try {
+        if (network.mode === 'host') {
+            for (const k in network.connections) {
+                const c = network.connections[k];
+                if (c && c.conn && c.conn.open) c.conn.send({ type: 'CHAT_PEERS', payload: { players: names } });
+            }
+        }
+        if (network.bc) network.bc.postMessage({ type: 'CHAT_PEERS', payload: { players: names } });
+    } catch (e) {}
+}
+
+function sendPrivateToTarget(targetId, msg) {
+    if (!targetId || targetId === 'all') return false;
+    if (targetId.startsWith('local:')) {
+        if (network.bc) {
+            network.bc.postMessage(msg);
+            return true;
+        }
+        return false;
+    }
+    const entry = network.connections && network.connections[targetId];
+    // Verifica obbligatoria: MAI usare network.send(msg, pid) se il peer non e' aperto (farebbe broadcast!)
+    if (!entry || !entry.conn || !entry.conn.open) return false;
+    entry.conn.send(msg);
+    return true;
+}
+
+function appendChatMessageToLog(payload) {
+    if (!payload || !payload.text) return;
+    if (payload.id) {
+        if (dmSeenChatIds.has(payload.id)) return;
+        dmSeenChatIds.add(payload.id);
+        if (dmSeenChatIds.size > 200) dmSeenChatIds.delete(dmSeenChatIds.values().next().value);
+    }
+    const chatLog = document.getElementById('chat-log');
+    if (!chatLog) return;
+    const li = document.createElement('li');
+    const isW = !!payload.isWhisper;
+    li.style.background = isW ? 'rgba(147, 51, 234, 0.22)' : 'rgba(56, 189, 248, 0.12)';
+    li.style.padding = '6px 8px';
+    li.style.borderRadius = '4px';
+    li.style.borderLeft = isW ? '3px solid #c084fc' : '3px solid #38bdf8';
+    li.style.marginBottom = '4px';
+    li.style.fontSize = '12.5px';
+    li.style.lineHeight = '1.35';
+    li.style.wordBreak = 'break-word';
+    const sender = escapeHTML(payload.sender || 'Master');
+    const txt = escapeHTML(payload.text);
+    const tSuss = (typeof window.t === 'function') ? window.t('Sussurro') : 'Sussurro';
+    const header = isW
+        ? `<strong style="color:#d8b4fe;">🔒 ${escapeHTML(tSuss)} (${sender} → ${escapeHTML(payload.targetName || 'Master')}):</strong>`
+        : `<strong style="color:#38bdf8;">${sender}:</strong>`;
+    li.innerHTML = `${header} <span style="color:#f1f5f9;">${txt}</span>`;
+    chatLog.appendChild(li);
+    chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function handleIncomingChatOnDm(data, peerId) {
+    const p = data && data.payload;
+    if (!p || typeof p.text !== 'string') return;
+    const cleanText = p.text.trim().slice(0, 500);
+    if (!cleanText) return;
+    if (p.id && dmSeenChatIds.has(p.id)) return;
+
+    const realSender = (peerId && peerId !== 'local' && network.connections[peerId] && network.connections[peerId].name)
+        ? network.connections[peerId].name.trim()
+        : String(p.sender || 'Giocatore').trim().slice(0, 60);
+    const outPayload = {
+        id: p.id || ('chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        sender: realSender,
+        senderPeerId: peerId || p.senderPeerId || null,
+        text: cleanText,
+        isWhisper: !!p.isWhisper,
+        targetType: p.targetType || 'all',
+        targetName: p.targetName || ''
+    };
+
+    appendChatMessageToLog(outPayload);
+    const cp = document.getElementById('chat-panel');
+    if (cp && (outPayload.isWhisper || cp.style.display === 'none')) {
+        if (outPayload.isWhisper) {
+            cp.style.display = 'flex';
+            if (typeof showToast === 'function') showToast(`🔒 ${realSender}: ${cleanText.slice(0, 60)}`);
+        }
+    }
+
+    if (!outPayload.isWhisper || outPayload.targetType === 'all') {
+        if (network.mode === 'host') {
+            for (const k in network.connections) {
+                if (k !== peerId && network.connections[k]?.conn?.open) {
+                    network.connections[k].conn.send({ type: 'CHAT_MSG', payload: outPayload });
+                }
+            }
+        }
+        if (network.bc && peerId !== 'local') {
+            network.bc.postMessage({ type: 'CHAT_MSG', payload: outPayload });
+        }
+    } else if (outPayload.targetType === 'player' && outPayload.targetName) {
+        const wanted = outPayload.targetName.trim().toLowerCase();
+        const match = getDmConnectedChatTargets().find(t => t.name.toLowerCase() === wanted);
+        if (match) {
+            sendPrivateToTarget(match.id, { type: 'CHAT_MSG', payload: outPayload });
+        }
+    }
+    // Se targetType === 'dm': resta SOLO sul Master, mai inoltrato ad altri peer!
+}
+
+function sendDmChatMessage() {
+    const inp = document.getElementById('chat-text-input');
+    const sel = document.getElementById('chat-target-select');
+    if (!inp) return;
+    const text = inp.value.trim().slice(0, 500);
+    if (!text) return;
+    const targetId = sel ? sel.value : 'all';
+    const isWhisper = targetId !== 'all';
+    let targetName = '';
+    if (isWhisper) {
+        const found = getDmConnectedChatTargets().find(t => t.id === targetId);
+        if (!found) {
+            const msg = typeof window.t === 'function' ? window.t('⚠️ Destinatario non connesso.') : '⚠️ Destinatario non connesso.';
+            if (typeof showToast === 'function') showToast(msg);
+            refreshChatAndHandoutTargets();
+            return;
+        }
+        targetName = found.name;
+    }
+    const payload = {
+        id: 'chat_dm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        sender: 'Master',
+        senderPeerId: 'dm',
+        text,
+        isWhisper,
+        targetType: isWhisper ? 'player' : 'all',
+        targetName
+    };
+    if (isWhisper) {
+        if (!sendPrivateToTarget(targetId, { type: 'CHAT_MSG', payload })) {
+            const msg = typeof window.t === 'function' ? window.t('⚠️ Destinatario non connesso.') : '⚠️ Destinatario non connesso.';
+            if (typeof showToast === 'function') showToast(msg);
+            refreshChatAndHandoutTargets();
+            return;
+        }
+    } else {
+        if (network.mode === 'host') {
+            for (const k in network.connections) {
+                if (network.connections[k]?.conn?.open) network.connections[k].conn.send({ type: 'CHAT_MSG', payload });
+            }
+        }
+        if (network.bc) network.bc.postMessage({ type: 'CHAT_MSG', payload });
+    }
+    appendChatMessageToLog(payload);
+    inp.value = '';
+}
+
+document.getElementById('btn-send-chat')?.addEventListener('click', sendDmChatMessage);
+document.getElementById('chat-text-input')?.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        sendDmChatMessage();
+    }
+});
+window.refreshChatAndHandoutTargets = refreshChatAndHandoutTargets;
+
+
+// --- CONTROLLI QUOTA / VOLO E DIREZIONE (FACING) LATO DM (Scaletta Fascia 1 #3) ---
+(function initDmTokenMarksControls() {
+    const elevInput = document.getElementById('token-elevation');
+    const elevUnitSel = document.getElementById('token-elev-unit');
+    const btnElevMinus = document.getElementById('btn-token-elev-minus');
+    const btnElevPlus = document.getElementById('btn-token-elev-plus');
+    const btnElevClear = document.getElementById('btn-token-elev-clear');
+    const facingSel = document.getElementById('token-facing');
+    const btnFacingLeft = document.getElementById('btn-token-facing-left');
+    const btnFacingRight = document.getElementById('btn-token-facing-right');
+    const btnFacingClear = document.getElementById('btn-token-facing-clear');
+
+    function applyDmMarks(patch) {
+        const targets = getSelectedTargetTokens();
+        if (!targets || targets.length === 0) return;
+        targets.forEach(t => {
+            if (window.vttTokenMarks && typeof window.vttTokenMarks.applyMarksToToken === 'function') {
+                window.vttTokenMarks.applyMarksToToken(t, patch);
+            } else {
+                if (patch.elevation !== undefined) {
+                    const v = parseFloat(patch.elevation);
+                    if (Number.isFinite(v) && v !== 0) {
+                        t.elevation = Math.round(v * 10) / 10;
+                        if (patch.elevUnit === 'm') t.elevUnit = 'm'; else delete t.elevUnit;
+                    } else { delete t.elevation; delete t.elevUnit; }
+                }
+                if (patch.facing !== undefined) {
+                    if (patch.facing) t.facing = patch.facing; else delete t.facing;
+                }
+            }
+        });
+        if (currentMapBase64) markMapDirty(true);
+        engine.renderTokensLayer();
+        syncState(true, false);
+    }
+
+    function readElevStep() {
+        return (elevUnitSel && elevUnitSel.value === 'm') ? 1.5 : 5;
+    }
+
+    function setElevFromStep(deltaDir) {
+        if (!elevInput) return;
+        const unit = elevUnitSel ? elevUnitSel.value : 'ft';
+        const step = readElevStep();
+        const cur = parseFloat(elevInput.value);
+        const base = Number.isFinite(cur) ? cur : 0;
+        const next = Math.round((base + deltaDir * step) * 10) / 10;
+        elevInput.value = next === 0 ? '' : String(next);
+        applyDmMarks({ elevation: next, elevUnit: unit });
+    }
+
+    if (elevInput) {
+        const onElevEdit = () => {
+            const unit = elevUnitSel ? elevUnitSel.value : 'ft';
+            applyDmMarks({ elevation: elevInput.value, elevUnit: unit });
+        };
+        elevInput.addEventListener('input', onElevEdit);
+        elevInput.addEventListener('change', onElevEdit);
+    }
+    if (elevUnitSel) {
+        elevUnitSel.addEventListener('change', () => {
+            const u = elevUnitSel.value === 'm' ? 'm' : 'ft';
+            if (elevInput) elevInput.step = u === 'm' ? '1.5' : '5';
+            applyDmMarks({ elevation: elevInput ? elevInput.value : 0, elevUnit: u });
+        });
+    }
+    if (btnElevMinus) btnElevMinus.addEventListener('click', () => setElevFromStep(-1));
+    if (btnElevPlus) btnElevPlus.addEventListener('click', () => setElevFromStep(1));
+    if (btnElevClear) {
+        btnElevClear.addEventListener('click', () => {
+            if (elevInput) elevInput.value = '';
+            applyDmMarks({ elevation: 0, elevUnit: elevUnitSel ? elevUnitSel.value : 'ft' });
+        });
+    }
+
+    if (facingSel) {
+        facingSel.addEventListener('change', () => {
+            applyDmMarks({ facing: facingSel.value });
+        });
+    }
+    function rotateDmFacing(delta) {
+        const cur = facingSel ? facingSel.value : '';
+        const next = (window.vttTokenMarks && typeof window.vttTokenMarks.stepFacing === 'function')
+            ? window.vttTokenMarks.stepFacing(cur, delta)
+            : 'N';
+        if (facingSel) facingSel.value = next;
+        applyDmMarks({ facing: next });
+    }
+    if (btnFacingLeft) btnFacingLeft.addEventListener('click', () => rotateDmFacing(-1));
+    if (btnFacingRight) btnFacingRight.addEventListener('click', () => rotateDmFacing(1));
+    if (btnFacingClear) {
+        btnFacingClear.addEventListener('click', () => {
+            if (facingSel) facingSel.value = '';
+            applyDmMarks({ facing: '' });
+        });
+    }
+})();
+
+// Callback di annullamento drag con Esc (ripristina stato DM e invia posizione originale ai client)
+(function bindDmDragRulerCancel() {
+    const setup = () => {
+        if (!window.vttDragRuler || typeof window.vttDragRuler.setCancelHandler !== 'function') return;
+        window.vttDragRuler.setCancelHandler((ds) => {
+            if (pingTimeout) { clearTimeout(pingTimeout); pingTimeout = null; }
+            isDragging = false;
+            document.body.classList.remove('vtt-dragging');
+            if (typeof clearSecretAreaDragHover === 'function') clearSecretAreaDragHover();
+            if (activeStroke) {
+                activeStroke._hasMovedDuringDrag = false;
+                activeStroke._freeMoveShift = false;
+                activeStroke._groupDragOffsets = null;
+            }
+            activeStroke = null;
+            activeStrokeType = null;
+            if (ds && ds.moved && ds.token) {
+                if (ds.groupOrig && ds.groupOrig.length > 0) {
+                    const batch = [];
+                    if (ds.token.visible !== false) batch.push({ id: ds.token.id, x: ds.token.x, y: ds.token.y });
+                    ds.groupOrig.forEach(it => {
+                        if (it && it.token && it.token.visible !== false) batch.push({ id: it.token.id, x: it.token.x, y: it.token.y });
+                    });
+                    if (batch.length > 0) network.send({ type: 'REMOTE_TOKENS_MOVE_BATCH', final: true, payload: batch });
+                } else if (ds.token.visible !== false) {
+                    network.send({ type: 'REMOTE_TOKEN_MOVE', final: true, payload: { id: ds.token.id, x: ds.token.x, y: ds.token.y } });
+                }
+            }
+        });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+    else setTimeout(setup, 0);
+})();
+
+// Bridge leggero Area Segreta per moduli esterni (es. js/scene_mode.js)
+window._vttSecretAreaApi = {
+    getTokens: () => ({ map: mapSecretTokens, campaign: campaignSecretTokens }),
+    deploy: (scope, id) => deploySecretTokenToMap(scope, id),
+    stash: (tok) => stashTokensToSecretArea(Array.isArray(tok) ? tok : [tok])
+};

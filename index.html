@@ -257,6 +257,8 @@
         <button class="tool-btn" data-tool="select-lasso" data-tool-label="Seleziona (Lazo)" title="Seleziona (Lazo)"><span>⭕</span><span class="tool-txt" data-i18n="Lazo">Lazo</span></button>
         <button class="tool-btn" data-tool="move-grid" data-tool-label="Allinea Griglia" title="Allinea Griglia"><span>⊞</span><span class="tool-txt" data-i18n="Griglia">Griglia</span></button>
         <button class="tool-btn" data-tool="ruler" data-tool-label="Metro (ft/m)" title="Metro (ft/m)"><span>📏</span><span class="tool-txt" data-i18n="Metro">Metro</span></button>
+        <button id="btn-dm-drag-ruler" type="button" class="rail-action-btn" title="Righello al trascinamento (ON/OFF — oppure tieni Shift mentre trascini un token)"><span>👣</span><span class="tool-txt" data-i18n="Passi">Passi</span></button>
+        <button id="btn-dm-scene-mode" type="button" class="rail-action-btn" title="Modalità Scena / Teatro della Mente (ON/OFF)"><span>🎭</span><span class="tool-txt" data-i18n="Scena">Scena</span></button>
         <div class="rail-sep"></div>
         <button class="tool-btn" data-tool="draw-public" data-tool-label="Disegna (Tutti)" title="Disegna (Tutti)"><span>✏️</span><span class="tool-txt" data-i18n="Dis. Tutti">Dis. Tutti</span></button>
         <button class="tool-btn" data-tool="draw-private" data-tool-label="Disegna (Solo DM)" title="Disegna (Solo DM)"><span>🔏</span><span class="tool-txt" data-i18n="Dis. DM">Dis. DM</span></button>
@@ -266,6 +268,9 @@
         <button class="tool-btn" data-tool="note" data-tool-label="Pin Segreto (DM)" title="Pin Segreto (DM)"><span>📌</span><span class="tool-txt" data-i18n="Pin DM">Pin DM</span></button>
         <button class="tool-btn" data-tool="laser" data-tool-label="Puntatore Laser" title="Puntatore Laser"><span>🔴</span><span class="tool-txt" data-i18n="Laser">Laser</span></button>
 
+        <div class="rail-sep"></div>
+        <button id="btn-undo" class="rail-action-btn" style="background: #262b33; border-color: #607d8b;" title="Annulla (Ctrl+Z)" disabled><span>↶</span><span class="tool-txt" data-i18n="Annulla azione">Annulla azione</span></button>
+        <button id="btn-redo" class="rail-action-btn" style="background: #262b33; border-color: #607d8b;" title="Ripristina (Ctrl+Y)" disabled><span>↷</span><span class="tool-txt" data-i18n="Ripristina">Ripristina</span></button>
         <div class="rail-spacer" style="flex: 1; min-height: 6px;"></div>
         <div class="rail-sep"></div>
 
@@ -281,15 +286,7 @@
             <div id="dm-header-actions">
                 <button id="lang-toggle" type="button" title="Lingua: Italiano (Clicca per Inglese)">🇮🇹 IT</button>
                 <div id="kofi-slot">
-                    <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script>
-                    <script type='text/javascript'>
-                        if (typeof kofiwidget2 !== 'undefined') {
-                            kofiwidget2.init('Ko-fi', '#72a4f2', 'Q6Q129FXSU');
-                            kofiwidget2.draw();
-                        } else {
-                            document.write('<div class="btn-container"><a title="Support me on ko-fi.com" class="kofi-button" style="background-color:#72a4f2;" href="https://ko-fi.com/Q6Q129FXSU" target="_blank"><span class="kofitext">☕ Ko-fi</span></a></div>');
-                        }
-                    </script>
+                    <div class="btn-container"><a title="Support me on ko-fi.com" class="kofi-button" style="background-color:#72a4f2; color:#fff; text-decoration:none;" href="https://ko-fi.com/Q6Q129FXSU" target="_blank" rel="noopener noreferrer"><span class="kofitext" style="color:#fff;">☕ Ko-fi</span></a></div>
                 </div>
             </div>
         </div>
@@ -535,6 +532,38 @@
                     <div id="active-conditions-list" style="display:flex; flex-direction:column; gap:2px; max-height:75px; overflow-y:auto;">
                     </div>
                 </div>
+
+                <!-- Riga 6B: Quota / Volo e Direzione (Facing) opzionali -->
+                <div id="token-marks-controls" style="border-top: 1px solid #444; padding-top: 5px; margin-top: 5px; display: flex; flex-direction: column; gap: 4px;">
+                    <div style="display: flex; gap: 3px; align-items: center;">
+                        <span style="font-size: 11px; font-weight: bold; color: #38bdf8; white-space: nowrap; min-width: 56px;">🪽 Quota:</span>
+                        <button id="btn-token-elev-minus" type="button" style="width: 22px; height: 22px; padding: 0; background: #2c2c2c; color: #e2e8f0; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; flex-shrink: 0;" title="Diminuisci quota">−</button>
+                        <input type="number" id="token-elevation" step="5" placeholder="0" style="width: 50px; height: 22px; padding: 2px 3px; background: #1c1c1c; color: #e0f2fe; border: 1px solid #555; border-radius: 3px; font-size: 11.5px; text-align: center; font-weight: bold; box-sizing: border-box;" title="Quota / Altitudine del token (0 o vuoto = a terra)">
+                        <button id="btn-token-elev-plus" type="button" style="width: 22px; height: 22px; padding: 0; background: #2c2c2c; color: #e2e8f0; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 12px; flex-shrink: 0;" title="Aumenta quota">+</button>
+                        <select id="token-elev-unit" style="height: 22px; padding: 1px 2px; background: #1c1c1c; color: white; border: 1px solid #555; border-radius: 3px; font-size: 11px; cursor: pointer; width: auto; flex-shrink: 0;" title="Unità di misura della quota">
+                            <option value="ft">ft</option>
+                            <option value="m">m</option>
+                        </select>
+                        <button id="btn-token-elev-clear" type="button" style="width: 22px; height: 22px; padding: 0; background: #2a2222; color: #fca5a5; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 11px; flex-shrink: 0; margin-left: auto;" title="Azzera quota (a terra)">✕</button>
+                    </div>
+                    <div style="display: flex; gap: 3px; align-items: center;">
+                        <span style="font-size: 11px; font-weight: bold; color: #fbbf24; white-space: nowrap; min-width: 56px;">🧭 Dir.:</span>
+                        <select id="token-facing" style="flex: 1; min-width: 0; height: 22px; padding: 1px 4px; background: #1c1c1c; color: #fef08a; border: 1px solid #555; border-radius: 3px; font-size: 11px; cursor: pointer;" title="Direzione verso cui guarda il token (opzionale)">
+                            <option value="">— Nessuna</option>
+                            <option value="N">↑ N</option>
+                            <option value="NE">↗ NE</option>
+                            <option value="E">→ E</option>
+                            <option value="SE">↘ SE</option>
+                            <option value="S">↓ S</option>
+                            <option value="SW">↙ SW</option>
+                            <option value="W">← W</option>
+                            <option value="NW">↖ NW</option>
+                        </select>
+                        <button id="btn-token-facing-left" type="button" style="width: 22px; height: 22px; padding: 0; background: #2c2c2c; color: #fef08a; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 12px; flex-shrink: 0;" title="Ruota -45°">↺</button>
+                        <button id="btn-token-facing-right" type="button" style="width: 22px; height: 22px; padding: 0; background: #2c2c2c; color: #fef08a; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 12px; flex-shrink: 0;" title="Ruota +45°">↻</button>
+                        <button id="btn-token-facing-clear" type="button" style="width: 22px; height: 22px; padding: 0; background: #2a2222; color: #fca5a5; border: 1px solid #555; border-radius: 3px; cursor: pointer; font-size: 11px; flex-shrink: 0;" title="Rimuovi direzione">✕</button>
+                    </div>
+                </div>
                 </div><!-- /tok-tab-pane effects -->
 
                 <!-- Riga 7: Parcheggio rapido nell'Area Segreta (Solo DM) -->
@@ -573,17 +602,20 @@
     <!-- Floating Initiative Tracker per DM -->
     
     <!-- DM Handout Window -->
-    <div id="dm-handout-window" style="display:none; position: absolute; top: 100px; left: calc(50% - 250px); width: 500px; height: 500px; background: #222; border: 2px solid #2196f3; border-radius: 8px; z-index: 1100; flex-direction: column; box-shadow: 0 8px 16px rgba(0,0,0,0.8); resize: both; overflow: hidden;">
-        <div id="dm-handout-header" style="background: #333; padding: 10px; cursor: move; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #555;">
-            <strong style="color: #2196f3;">Immagine Condivisa</strong>
-            <div style="display: flex; align-items: center; gap: 4px;">
-                <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; color:#90caf9; cursor:pointer; margin-right:6px; font-weight:bold; user-select:none;" title="Se attivo, i movimenti e ridimensionamenti del Master vengono replicati sui giocatori. Se disattivato, i giocatori muovono e ridimensionano l'immagine liberamente.">
-                    <input type="checkbox" id="dm-handout-sync-checkbox">
+    <div id="dm-handout-window" style="display:none; position: absolute; top: 100px; left: calc(50% - 280px); width: 560px; min-width: 440px; height: 500px; background: #222; border: 2px solid #2196f3; border-radius: 8px; z-index: 1100; flex-direction: column; box-shadow: 0 8px 16px rgba(0,0,0,0.8); resize: both; overflow: hidden;">
+        <div id="dm-handout-header" style="background: #333; padding: 7px 10px; cursor: move; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1px solid #555; user-select: none;">
+            <strong style="color: #2196f3; font-size: 13px; white-space: nowrap;">Immagine Condivisa</strong>
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+                <label style="display:inline-flex; align-items:center; gap:4px; font-size:11px; color:#90caf9; cursor:pointer; font-weight:bold; user-select:none; white-space:nowrap; margin:0;" title="Se attivo, i movimenti e ridimensionamenti del Master vengono replicati sui giocatori. Se disattivato, i giocatori muovono e ridimensionano l'immagine liberamente.">
+                    <input type="checkbox" id="dm-handout-sync-checkbox" style="width: auto; margin: 0;">
                     <span data-i18n="Comanda Posizione">Comanda Posizione</span>
                 </label>
-                <button id="btn-dm-handout-transmit" style="background: #4caf50; color: white; border: none; padding: 3px 8px; border-radius: 4px; cursor: pointer; margin-right: 5px; font-weight:bold;">Trasmetti ai Giocatori</button>
-                <button id="btn-dm-handout-close-all" style="background: #d32f2f; color: white; border: none; padding: 3px 8px; border-radius: 4px; cursor: pointer; margin-right: 15px; font-weight:bold;">Chiudi per Tutti</button>
-                <button id="btn-dm-handout-close-self" style="background: transparent; color: white; border: none; font-size: 16px; cursor: pointer; padding: 0 5px;">X</button>
+                <select id="dm-handout-target" title="Destinatario immagine condivisa" style="background: #141414; color: #e2e8f0; border: 1px solid #555; border-radius: 4px; padding: 3px 6px; font-size: 11px; max-width: 135px; cursor: pointer; margin: 0; width: auto; flex-shrink: 0;">
+                    <option value="all">👥 Tutti</option>
+                </select>
+                <button id="btn-dm-handout-transmit" style="background: #4caf50; color: white; border: none; border-radius: 4px; padding: 4px 9px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; width: auto; flex-shrink: 0;">Trasmetti</button>
+                <button id="btn-dm-handout-close-all" style="background: #d32f2f; color: white; border: none; border-radius: 4px; padding: 4px 9px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; width: auto; flex-shrink: 0;">Chiudi per Tutti</button>
+                <button id="btn-dm-handout-close-self" style="background: transparent; color: #ddd; border: none; font-size: 15px; cursor: pointer; padding: 0 4px; width: auto; flex-shrink: 0;">X</button>
             </div>
         </div>
         <div style="flex: 1; padding: 10px; overflow: auto; display: flex; justify-content: center; align-items: center; background: #111;">
@@ -805,7 +837,7 @@
     
     <script src="js/storage.js?v=28"></script>
 
-    <script src="https://unpkg.com/peerjs@1.5.1/dist/peerjs.min.js"></script>
+    <script src="js/vendor/peerjs.min.js?v=151"></script>
     <!-- Dadi e Chat DM -->
     <div id="dm-floating-tools" style="position: absolute; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px;">
         <button id="btn-toggle-campaign" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #00bcd4; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Regia & Campagna (P2P, Salvataggi, Party)">⚙️</button>
@@ -822,7 +854,7 @@
     </div>
 
     <!-- Area Segreta (Zona Franca Solo DM — Mappa & Campagna, invisibile ai Giocatori) -->
-    <div id="dm-secret-area-window" style="display: none; flex-direction: column; position: absolute; top: 55px; right: 82px; width: 290px; height: 500px; min-width: 230px; min-height: 40px; max-width: 680px; max-height: 88vh; background: rgba(18, 16, 26, 0.96); border: 2px solid #ab47bc; border-radius: 8px; box-shadow: 0 8px 26px rgba(0,0,0,0.85); z-index: 1030; resize: both; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #eee; box-sizing: border-box;">
+    <div id="dm-secret-area-window" style="display: none; flex-direction: column; position: absolute; top: 55px; left: max(8px, calc(100vw - 372px)); width: 290px; height: 500px; min-width: 230px; min-height: 40px; max-width: 680px; max-height: 88vh; background: rgba(18, 16, 26, 0.96); border: 2px solid #ab47bc; border-radius: 8px; box-shadow: 0 8px 26px rgba(0,0,0,0.85); z-index: 1030; resize: both; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #eee; box-sizing: border-box;">
         <div id="dm-secret-area-header" style="background: linear-gradient(90deg, #2d1444, #1e132c); padding: 7px 10px; cursor: move; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #6a1b9a; user-select: none; flex-shrink: 0; gap: 6px;">
             <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
                 <span style="font-size: 14px;">🕵️</span>
@@ -940,9 +972,9 @@
         </div>
     </div>
 
-    <div id="chat-panel" style="display:none; position: absolute; bottom: 80px; right: 80px; background: rgba(20, 20, 20, 0.95); border: 2px solid #2196f3; border-radius: 8px; padding: 10px; color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.6); z-index: 1000; width: 310px; height: 260px; flex-direction: column; font-family: sans-serif; box-sizing: border-box;">
+    <div id="chat-panel" style="display:none; position: absolute; top: max(12px, calc(100vh - 395px)); left: max(8px, calc(100vw - 400px)); background: rgba(20, 20, 20, 0.95); border: 2px solid #2196f3; border-radius: 8px; padding: 10px; color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.6); z-index: 1000; width: 320px; height: 315px; min-width: 270px; min-height: 220px; resize: both; overflow: hidden; flex-direction: column; font-family: sans-serif; box-sizing: border-box;">
         <div id="chat-panel-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #444; padding-bottom: 5px; margin-bottom: 6px; cursor: move;">
-            <strong style="color: #2196f3; font-size: 13px;">💬 Storico Tiri</strong>
+            <strong style="color: #2196f3; font-size: 13px;">💬 Chat &amp; Tiri</strong>
             <div style="display: flex; align-items: center; gap: 8px;">
                 <label style="font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none;" title="Se attivo, i tiri (anche delle schede mostri) sono inviati ai giocatori. Se disattivato, restano segreti per il DM.">
                     <input type="checkbox" id="chat-rolls-public" checked style="cursor: pointer; margin: 0;">
@@ -952,6 +984,18 @@
             </div>
         </div>
         <ul id="chat-log" style="list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px;"></ul>
+        <div id="chat-composer" style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #383838; padding-top: 6px; margin-top: 6px;">
+            <div style="display: flex; align-items: center; gap: 5px;">
+                <span style="font-size: 10.5px; color: #94a3b8; white-space: nowrap;">A:</span>
+                <select id="chat-target-select" style="flex: 1; min-width: 0; margin: 0; padding: 2px 5px; height: 22px; background: #111; color: #e2e8f0; border: 1px solid #444; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Destinatario del messaggio">
+                    <option value="all">👥 Tutti</option>
+                </select>
+            </div>
+            <div style="display: flex; align-items: center; gap: 4px;">
+                <input type="text" id="chat-text-input" maxlength="500" placeholder="Scrivi un messaggio..." autocomplete="off" style="flex: 1; min-width: 0; margin: 0; padding: 4px 7px; height: 26px; background: #111; color: #fff; border: 1px solid #555; border-radius: 4px; font-size: 12px;">
+                <button id="btn-send-chat" type="button" style="background: #0288d1; color: #fff; border: none; border-radius: 4px; padding: 0 10px; height: 26px; font-size: 12px; font-weight: bold; cursor: pointer; flex-shrink: 0;" title="Invia messaggio">➤</button>
+            </div>
+        </div>
     </div>
 
     <!-- Pannello Regia & Campagna DM (Flottante) -->
@@ -1439,17 +1483,38 @@
                         <option value="pills">Pillole con Nome (es. Prono)</option>
                     </select>
                 </div>
+                <div id="dm-drag-ruler-box" style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #333; padding-top: 6px; margin-top: 2px;">
+                    <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #7dd3fc; font-weight: bold; cursor: pointer; white-space: nowrap; margin: 0;" title="Mostra la distanza durante il trascinamento di un token (Spazio/Tasto destro = curva, Shift = libero, Esc = annulla)">
+                        <input type="checkbox" id="dm-drag-ruler-enabled" style="width: auto; margin: 0; cursor: pointer;">
+                        <span>📏 Righello al trascinamento</span>
+                    </label>
+                    <div style="display: flex; align-items: center; gap: 5px; width: 100%;">
+                        <select id="dm-drag-ruler-mode" style="flex: 1; min-width: 0; background: #111; color: #e2e8f0; border: 1px solid #555; border-radius: 4px; padding: 3px 5px; font-size: 11px; cursor: pointer; margin: 0;" title="Modalità colori del righello">
+                            <option value="speed">Velocità 5e</option>
+                            <option value="free">Libero (Neutro)</option>
+                        </select>
+                        <select id="dm-drag-ruler-diag" style="flex: 1; min-width: 0; background: #111; color: #e2e8f0; border: 1px solid #555; border-radius: 4px; padding: 3px 5px; font-size: 11px; cursor: pointer; margin: 0;" title="Regola calcolo diagonali">
+                            <option value="5e">5-5-5</option>
+                            <option value="alt">5-10-5</option>
+                            <option value="euclid">Euclidea</option>
+                        </select>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <script src="js/ui_dialogs.js?v=2"></script>
     <script src="js/network.js?v=14"></script>
-    <script src="js/engine.js?v=159"></script>
+    <script src="js/engine.js?v=160"></script>
 
     <script src="js/dice.js?v=128"></script>
     <script src="js/audio.js?v=120"></script>
-    <script src="js/dm.js?v=209"></script>
+    <script src="js/dm.js?v=215"></script>
+    <script src="js/undo_redo.js?v=1"></script>
+    <script src="js/token_marks.js?v=1"></script>
+    <script src="js/drag_ruler.js?v=2"></script>
+    <script src="js/scene_mode.js?v=6"></script>
     <script src="js/compendium.js?v=28"></script>
     <script src="js/pcsheet.js?v=13"></script>
     <script src="js/systems/system_manager.js?v=8"></script>
@@ -1479,7 +1544,7 @@
         });
     });
 </script>
-<script src="js/lang.js?v=44"></script>
+<script src="js/lang.js?v=51"></script>
 
     
 

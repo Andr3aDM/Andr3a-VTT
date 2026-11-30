@@ -1668,7 +1668,7 @@ class VTTEngine {
                         topRow = [pillItems[2], pillItems[3]];
                     }
 
-                    const bottomRowY = barTopY - pillH - 1;
+                    const bottomRowY = barTopY - pillH - 4;
                     const topRowY = nameBottomY + 1;
 
                     const drawPillRow = (items, rowY) => {
