@@ -2517,6 +2517,7 @@ function getEngineMapState() {
         grid: engine.grid,
         tokens: engine.tokens.map(t => ({...t, imageObj: null})),
         secretTokens: (typeof getSerializedMapSecretTokens === 'function') ? getSerializedMapSecretTokens() : [],
+        encounterGroups: (window.vttEncounterGroups && typeof window.vttEncounterGroups.serializeForMap === 'function') ? window.vttEncounterGroups.serializeForMap() : [],
         sceneMode: (window.vttSceneMode && typeof window.vttSceneMode.serializeForMap === 'function') ? window.vttSceneMode.serializeForMap() : null,
         shapes: engine.shapes,
         initiative: engine.initiative,
@@ -2779,6 +2780,9 @@ document.getElementById('btn-load-map').addEventListener('click', async () => {
                 // Prima i token dell'Area Segreta di questa mappa: così i PG parcheggiati non vengono riportati in mappa
                 if (typeof loadMapSecretTokensFromState === 'function') {
                     loadMapSecretTokensFromState(state.secretTokens);
+                }
+                if (window.vttEncounterGroups && typeof window.vttEncounterGroups.loadFromMap === 'function') {
+                    window.vttEncounterGroups.loadFromMap(state.encounterGroups);
                 }
                 if (window.vttSceneMode && typeof window.vttSceneMode.loadFromMap === 'function') {
                     window.vttSceneMode.loadFromMap(state.sceneMode);
@@ -6968,7 +6972,16 @@ function handleEnd(e) {
                 activeStroke._hasMovedDuringDrag = false;
                 activeStroke._freeMoveShift = false;
                 activeStroke._shiftTogglePending = false;
-                if (typeof stashTokensToSecretArea === 'function') {
+                if (activeSecretAreaTab === 'encounters' && window.vttEncounterGroups && typeof window.vttEncounterGroups.addTokensToGroup === 'function') {
+                    let targetGid = window.vttEncounterGroups.getGroupIdAtClientPoint(e.clientX, e.clientY);
+                    if (!targetGid) {
+                        const created = window.vttEncounterGroups.createGroup();
+                        targetGid = created ? created.id : null;
+                    }
+                    if (targetGid) {
+                        window.vttEncounterGroups.addTokensToGroup(targetGid, draggedList, { hideNow: true });
+                    }
+                } else if (typeof stashTokensToSecretArea === 'function') {
                     stashTokensToSecretArea(draggedList);
                 }
                 // Se tra i token trascinati sull'Area Segreta c'erano PG (che vengono bloccati dallo stash),
@@ -7583,6 +7596,9 @@ function saveCampaignSecretTokensToDB() {
 function resetSecretAreaState(clearCampaignToo = false) {
     mapSecretTokens = [];
     if (clearCampaignToo) campaignSecretTokens = [];
+    if (window.vttEncounterGroups && typeof window.vttEncounterGroups.resetForMap === 'function') {
+        window.vttEncounterGroups.resetForMap();
+    }
     renderSecretAreaUI();
 }
 
@@ -7615,6 +7631,9 @@ function clearAllStashedInitiatives() {
     campaignSecretTokens.forEach(t => {
         if (t && t._stashedInit) { delete t._stashedInit; changedCamp = true; }
     });
+    if (window.vttEncounterGroups && typeof window.vttEncounterGroups.clearStashedInitiatives === 'function') {
+        if (window.vttEncounterGroups.clearStashedInitiatives(null)) changedMap = true;
+    }
     if (changedMap && currentMapBase64) markMapDirty(true);
     if (changedCamp) saveCampaignSecretTokensToDB();
     if (changedMap || changedCamp) renderSecretAreaUI();
@@ -7636,6 +7655,9 @@ function reconcileSecretAreaCombatSession() {
         campaignSecretTokens.forEach(t => {
             if (t && t._stashedInit && t._stashedInit.combatSessionId !== curSid) { delete t._stashedInit; changedCamp = true; }
         });
+        if (window.vttEncounterGroups && typeof window.vttEncounterGroups.clearStashedInitiatives === 'function') {
+            if (window.vttEncounterGroups.clearStashedInitiatives(curSid)) changedMap = true;
+        }
         if (changedMap && currentMapBase64) markMapDirty(true);
         if (changedCamp) saveCampaignSecretTokensToDB();
         if (changedMap || changedCamp) renderSecretAreaUI();
@@ -7735,6 +7757,16 @@ function stashTokensToSecretArea(tokensToStash, targetScope = null) {
 
         const stashed = serializeSecretToken(liveTok);
         if (!stashed) return;
+        // Memorizza la posizione esatta sulla mappa (pre-drag se trascinato) quando archiviato in Questa Mappa
+        const savedPosX = (typeof liveTok._dragStartX === 'number' && Number.isFinite(liveTok._dragStartX)) ? liveTok._dragStartX : liveTok.x;
+        const savedPosY = (typeof liveTok._dragStartY === 'number' && Number.isFinite(liveTok._dragStartY)) ? liveTok._dragStartY : liveTok.y;
+        if (scope === 'map' && Number.isFinite(savedPosX) && Number.isFinite(savedPosY)) {
+            stashed._savedMapX = savedPosX;
+            stashed._savedMapY = savedPosY;
+        } else {
+            delete stashed._savedMapX;
+            delete stashed._savedMapY;
+        }
 
         // Se il combattimento/Sequenza è attivo e il token è nel Tracker, rimuovilo dal Tracker
         // salvando il suo tiro/partecipante legato a questa sessione di combattimento.
@@ -7829,7 +7861,10 @@ function deploySecretTokenToMap(scope, tokenId, worldX = null, worldY = null, as
         }
     }
 
-    // Calcola posizione di arrivo (coordinate del drop o centro della vista) con snap griglia
+    // Calcola posizione di arrivo:
+    // 1) Se rilasciato con drag-and-drop (worldX/worldY espliciti) -> punto di drop snappato
+    // 2) Se clic rapido (Scena o "→") da "Questa Mappa" -> ripristina la posizione esatta memorizzata prima dello stash!
+    // 3) Se da "Campagna" (senza posizione su questa mappa) -> centro vista con spirale anti-sovrapposizione
     const gSize = (engine.grid && engine.grid.size) ? engine.grid.size : 50;
     const effOffsetX = ((engine.grid && engine.grid.offsetX) || 0) % gSize;
     const effOffsetY = ((engine.grid && engine.grid.offsetY) || 0) % gSize;
@@ -7837,9 +7872,40 @@ function deploySecretTokenToMap(scope, tokenId, worldX = null, worldY = null, as
     tok.width = gSize * sizeMult;
     tok.height = gSize * sizeMult;
 
-    let targetX = worldX;
-    let targetY = worldY;
-    if (targetX === null || targetY === null || !Number.isFinite(targetX) || !Number.isFinite(targetY)) {
+    const deployMapW = engine.mapImage ? (engine.mapImage.naturalWidth || engine.mapImage.width || 0) : 0;
+    const deployMapH = engine.mapImage ? (engine.mapImage.naturalHeight || engine.mapImage.height || 0) : 0;
+    const clampToMap = (px, py) => {
+        if (deployMapW > 0 && deployMapH > 0) {
+            return {
+                x: Math.min(Math.max(0, deployMapW - tok.width), Math.max(0, px)),
+                y: Math.min(Math.max(0, deployMapH - tok.height), Math.max(0, py))
+            };
+        }
+        return { x: px, y: py };
+    };
+
+    const hasExplicitDrop = (worldX !== null && worldY !== null && Number.isFinite(worldX) && Number.isFinite(worldY));
+    const hasSavedMapPos = !hasExplicitDrop && !asDuplicate && scope === 'map' && (
+        (Number.isFinite(tok._savedMapX) && Number.isFinite(tok._savedMapY)) ||
+        (Number.isFinite(tok.x) && Number.isFinite(tok.y))
+    );
+
+    if (hasExplicitDrop) {
+        const tx = worldX - tok.width / 2;
+        const ty = worldY - tok.height / 2;
+        const sx = (gSize > 0) ? (Math.round((tx - effOffsetX) / gSize) * gSize + effOffsetX) : tx;
+        const sy = (gSize > 0) ? (Math.round((ty - effOffsetY) / gSize) * gSize + effOffsetY) : ty;
+        const c = clampToMap(sx, sy);
+        tok.x = c.x;
+        tok.y = c.y;
+    } else if (hasSavedMapPos) {
+        const origX = Number.isFinite(tok._savedMapX) ? tok._savedMapX : tok.x;
+        const origY = Number.isFinite(tok._savedMapY) ? tok._savedMapY : tok.y;
+        const c = clampToMap(origX, origY);
+        tok.x = c.x;
+        tok.y = c.y;
+    } else {
+        let targetX, targetY;
         if (engine.layers && engine.layers.ui && typeof engine.screenToWorld === 'function') {
             const centerWorld = engine.screenToWorld(engine.layers.ui.width / 2, engine.layers.ui.height / 2);
             targetX = centerWorld.x - tok.width / 2;
@@ -7848,18 +7914,39 @@ function deploySecretTokenToMap(scope, tokenId, worldX = null, worldY = null, as
             targetX = effOffsetX;
             targetY = effOffsetY;
         }
-    } else {
-        targetX = targetX - tok.width / 2;
-        targetY = targetY - tok.height / 2;
-    }
+        let baseX = (gSize > 0) ? (Math.round((targetX - effOffsetX) / gSize) * gSize + effOffsetX) : targetX;
+        let baseY = (gSize > 0) ? (Math.round((targetY - effOffsetY) / gSize) * gSize + effOffsetY) : targetY;
+        const bc = clampToMap(baseX, baseY);
+        baseX = bc.x;
+        baseY = bc.y;
 
-    if (gSize > 0) {
-        tok.x = Math.round((targetX - effOffsetX) / gSize) * gSize + effOffsetX;
-        tok.y = Math.round((targetY - effOffsetY) / gSize) * gSize + effOffsetY;
-    } else {
-        tok.x = targetX;
-        tok.y = targetY;
+        // Anti-sovrapposizione a spirale per token provenienti dalla Campagna o duplicati
+        const step = Math.max(gSize, tok.width || gSize || 50);
+        const isOccupied = (cx, cy) => engine.tokens.some(other =>
+            other && Math.abs((other.x || 0) - cx) < step * 0.45 && Math.abs((other.y || 0) - cy) < step * 0.45
+        );
+        let chosenX = baseX, chosenY = baseY;
+        if (isOccupied(baseX, baseY)) {
+            let found = false;
+            for (let ring = 1; ring <= 8 && !found; ring++) {
+                for (let dx = -ring; dx <= ring && !found; dx++) {
+                    for (let dy = -ring; dy <= ring && !found; dy++) {
+                        if (Math.abs(dx) !== ring && Math.abs(dy) !== ring) continue;
+                        const cand = clampToMap(baseX + dx * step, baseY + dy * step);
+                        if (!isOccupied(cand.x, cand.y)) {
+                            chosenX = cand.x;
+                            chosenY = cand.y;
+                            found = true;
+                        }
+                    }
+                }
+            }
+        }
+        tok.x = chosenX;
+        tok.y = chosenY;
     }
+    delete tok._savedMapX;
+    delete tok._savedMapY;
     tok._baseMapX = tok.x;
     tok._baseMapY = tok.y;
     tok._lastGridResizeX = tok.x;
@@ -7956,6 +8043,10 @@ function moveSecretTokenScope(fromScope, tokenId) {
     const idx = src.findIndex(t => t.id === tokenId);
     if (idx < 0) return;
     const [item] = src.splice(idx, 1);
+    if (fromScope === 'map') {
+        delete item._savedMapX;
+        delete item._savedMapY;
+    }
     const existing = dst.findIndex(t => t.id === item.id);
     if (existing >= 0) dst[existing] = item;
     else dst.push(item);
@@ -7991,23 +8082,24 @@ async function deleteSecretToken(scope, tokenId) {
 }
 
 function switchSecretAreaTab(tab) {
-    activeSecretAreaTab = (tab === 'campaign') ? 'campaign' : 'map';
+    activeSecretAreaTab = (tab === 'campaign' || tab === 'encounters') ? tab : 'map';
+    if (activeSecretAreaTab !== 'encounters' && window.vttEncounterGroups && typeof window.vttEncounterGroups.clearGhostPreview === 'function') {
+        window.vttEncounterGroups.clearGhostPreview();
+    }
     const btnMap = document.getElementById('btn-secret-tab-map');
+    const btnEnc = document.getElementById('btn-secret-tab-encounters');
     const btnCamp = document.getElementById('btn-secret-tab-campaign');
-    if (btnMap) {
-        const active = activeSecretAreaTab === 'map';
-        btnMap.style.background = active ? '#2d1444' : 'transparent';
-        btnMap.style.color = active ? '#f3e5f5' : '#9e9e9e';
-        btnMap.style.borderBottomColor = active ? '#ce93d8' : 'transparent';
-    }
-    if (btnCamp) {
-        const active = activeSecretAreaTab === 'campaign';
-        btnCamp.style.background = active ? '#2d1444' : 'transparent';
-        btnCamp.style.color = active ? '#f3e5f5' : '#9e9e9e';
-        btnCamp.style.borderBottomColor = active ? '#ce93d8' : 'transparent';
-    }
+    const styleTab = (btn, active) => {
+        if (!btn) return;
+        btn.style.background = active ? '#2d1444' : 'transparent';
+        btn.style.color = active ? '#f3e5f5' : '#9e9e9e';
+        btn.style.borderBottomColor = active ? '#ce93d8' : 'transparent';
+    };
+    styleTab(btnMap, activeSecretAreaTab === 'map');
+    styleTab(btnEnc, activeSecretAreaTab === 'encounters');
+    styleTab(btnCamp, activeSecretAreaTab === 'campaign');
     const selStashScope = document.getElementById('stash-secret-scope');
-    if (selStashScope && selStashScope.value !== activeSecretAreaTab) {
+    if (selStashScope && (activeSecretAreaTab === 'map' || activeSecretAreaTab === 'campaign') && selStashScope.value !== activeSecretAreaTab) {
         selStashScope.value = activeSecretAreaTab;
     }
     renderSecretAreaUI();
@@ -8016,7 +8108,11 @@ function switchSecretAreaTab(tab) {
 function renderSecretAreaUI() {
     const mCnt = mapSecretTokens.length;
     const cCnt = campaignSecretTokens.length;
-    const total = mCnt + cCnt;
+    const encParkedCnt = (window.vttEncounterGroups && typeof window.vttEncounterGroups.getTotalParkedCount === 'function')
+        ? window.vttEncounterGroups.getTotalParkedCount() : 0;
+    const encGrpCnt = (window.vttEncounterGroups && typeof window.vttEncounterGroups.getGroups === 'function')
+        ? window.vttEncounterGroups.getGroups().length : 0;
+    const total = mCnt + cCnt + encParkedCnt;
 
     const dockBadge = document.getElementById('secret-area-dock-badge');
     if (window.vttSceneMode && window.vttSceneMode.isActive()) window.vttSceneMode.refresh();
@@ -8026,15 +8122,24 @@ function renderSecretAreaUI() {
     }
     const hdrCount = document.getElementById('secret-area-header-count');
     if (hdrCount) {
-        hdrCount.textContent = `M:${mCnt} • C:${cCnt}`;
+        hdrCount.textContent = encParkedCnt > 0 ? `M:${mCnt} • I:${encParkedCnt} • C:${cCnt}` : `M:${mCnt} • C:${cCnt}`;
     }
     const tabMapCount = document.getElementById('secret-tab-map-count');
     if (tabMapCount) tabMapCount.textContent = `(${mCnt})`;
+    const tabEncCount = document.getElementById('secret-tab-encounters-count');
+    if (tabEncCount) tabEncCount.textContent = `(${encGrpCnt})`;
     const tabCampCount = document.getElementById('secret-tab-campaign-count');
     if (tabCampCount) tabCampCount.textContent = `(${cCnt})`;
 
     const grid = document.getElementById('secret-area-grid');
     if (!grid) return;
+
+    if (activeSecretAreaTab === 'encounters') {
+        if (window.vttEncounterGroups && typeof window.vttEncounterGroups.renderIntoContainer === 'function') {
+            window.vttEncounterGroups.renderIntoContainer(grid);
+        }
+        return;
+    }
 
     const list = (activeSecretAreaTab === 'campaign') ? campaignSecretTokens : mapSecretTokens;
     grid.innerHTML = '';
@@ -8139,6 +8244,7 @@ function renderSecretAreaUI() {
     const btnCollapse = document.getElementById('btn-collapse-secret-area');
     const btnClose = document.getElementById('btn-close-secret-area');
     const btnTabMap = document.getElementById('btn-secret-tab-map');
+    const btnTabEnc = document.getElementById('btn-secret-tab-encounters');
     const btnTabCamp = document.getElementById('btn-secret-tab-campaign');
     const btnStashSel = document.getElementById('btn-stash-selected-tokens');
 
@@ -8151,12 +8257,18 @@ function renderSecretAreaUI() {
             const isHidden = win.style.display === 'none' || !win.style.display;
             win.style.display = isHidden ? 'flex' : 'none';
             if (isHidden) renderSecretAreaUI();
+            else if (window.vttEncounterGroups && typeof window.vttEncounterGroups.clearGhostPreview === 'function') {
+                window.vttEncounterGroups.clearGhostPreview();
+            }
         });
     }
 
     if (btnClose && win) {
         btnClose.addEventListener('click', () => {
             win.style.display = 'none';
+            if (window.vttEncounterGroups && typeof window.vttEncounterGroups.clearGhostPreview === 'function') {
+                window.vttEncounterGroups.clearGhostPreview();
+            }
         });
     }
 
@@ -8170,6 +8282,9 @@ function renderSecretAreaUI() {
                 win.style.height = 'auto';
                 win.style.resize = 'none';
                 btnCollapse.textContent = '▾';
+                if (window.vttEncounterGroups && typeof window.vttEncounterGroups.clearGhostPreview === 'function') {
+                    window.vttEncounterGroups.clearGhostPreview();
+                }
             } else {
                 body.style.display = 'flex';
                 win.style.height = secretAreaExpandedHeight || '500px';
@@ -8180,16 +8295,42 @@ function renderSecretAreaUI() {
     }
 
     if (btnTabMap) btnTabMap.addEventListener('click', () => switchSecretAreaTab('map'));
+    if (btnTabEnc) btnTabEnc.addEventListener('click', () => switchSecretAreaTab('encounters'));
     if (btnTabCamp) btnTabCamp.addEventListener('click', () => switchSecretAreaTab('campaign'));
 
     if (btnStashSel) {
-        btnStashSel.addEventListener('click', () => {
+        btnStashSel.addEventListener('click', async () => {
             const targets = (typeof getSelectedTargetTokens === 'function') ? getSelectedTargetTokens() : [];
             if (!targets || targets.length === 0) return;
             const selScope = document.getElementById('stash-secret-scope');
-            const chosenScope = (selScope && (selScope.value === 'campaign' || selScope.value === 'map'))
-                ? selScope.value
-                : activeSecretAreaTab;
+            const rawVal = selScope ? String(selScope.value || '') : '';
+
+            // Destinazione: Gruppo d'Incontro sulla mappa (esistente o nuovo)
+            if (rawVal.startsWith('enc:') && window.vttEncounterGroups) {
+                let targetGid = rawVal.slice(4);
+                if (targetGid === '__new__') {
+                    const promptLabel = typeof window.t === 'function' ? window.t('Nome del nuovo Gruppo d\'Incontro:') : 'Nome del nuovo Gruppo d\'Incontro:';
+                    const defaultName = (typeof window.t === 'function' ? window.t('Incontro') : 'Incontro') + ' ' + (window.vttEncounterGroups.getGroups().length + 1);
+                    const chosenName = (typeof vttPrompt === 'function') ? await vttPrompt(promptLabel, defaultName) : defaultName;
+                    if (chosenName === null || chosenName === undefined || !String(chosenName).trim()) return;
+                    const created = window.vttEncounterGroups.createGroup(chosenName);
+                    targetGid = created ? created.id : '';
+                }
+                if (!targetGid) return;
+                const moved = window.vttEncounterGroups.addTokensToGroup(targetGid, targets, { hideNow: true });
+                if (moved > 0) {
+                    if (selScope) selScope.value = 'enc:' + targetGid;
+                    switchSecretAreaTab('encounters');
+                    if (win && (win.style.display === 'none' || !win.style.display)) {
+                        win.style.display = 'flex';
+                    }
+                }
+                return;
+            }
+
+            const chosenScope = (rawVal === 'campaign' || rawVal === 'map')
+                ? rawVal
+                : (activeSecretAreaTab === 'campaign' ? 'campaign' : 'map');
             const moved = stashTokensToSecretArea(targets, chosenScope);
             if (moved > 0) {
                 switchSecretAreaTab(chosenScope);
@@ -8258,6 +8399,9 @@ function renderSecretAreaUI() {
                     // Eventuali vecchie iniziative parcheggiate appartenevano a un combattimento precedente: ripulisci
                     mapSecretTokens.forEach(t => { if (t && t._stashedInit && t._stashedInit.combatSessionId !== engine.initiative._combatSessionId) delete t._stashedInit; });
                     campaignSecretTokens.forEach(t => { if (t && t._stashedInit && t._stashedInit.combatSessionId !== engine.initiative._combatSessionId) delete t._stashedInit; });
+                    if (window.vttEncounterGroups && typeof window.vttEncounterGroups.clearStashedInitiatives === 'function') {
+                        window.vttEncounterGroups.clearStashedInitiatives(engine.initiative._combatSessionId);
+                    }
                     renderSecretAreaUI();
                 }
             }, 0);
@@ -8801,9 +8945,65 @@ window.refreshChatAndHandoutTargets = refreshChatAndHandoutTargets;
     else setTimeout(setup, 0);
 })();
 
-// Bridge leggero Area Segreta per moduli esterni (es. js/scene_mode.js)
+// Bridge unificato Area Segreta per moduli esterni (es. js/scene_mode.js)
+// Condivide 100% gli stessi dati tra VTT e Modalità Scena: Mappa, Gruppi d'Incontro e Campagna.
 window._vttSecretAreaApi = {
-    getTokens: () => ({ map: mapSecretTokens, campaign: campaignSecretTokens }),
-    deploy: (scope, id) => deploySecretTokenToMap(scope, id),
-    stash: (tok) => stashTokensToSecretArea(Array.isArray(tok) ? tok : [tok])
+    getTokens: () => {
+        const encounters = [];
+        if (window.vttEncounterGroups && typeof window.vttEncounterGroups.getGroups === 'function') {
+            const liveIds = new Set((engine && Array.isArray(engine.tokens)) ? engine.tokens.map(t => t && t.id) : []);
+            window.vttEncounterGroups.getGroups().forEach(g => {
+                if (!g || !Array.isArray(g.members)) return;
+                g.members.forEach(m => {
+                    if (m && m.tokenData && !liveIds.has(m.id)) {
+                        encounters.push({
+                            groupId: g.id,
+                            groupName: g.name || 'Incontro',
+                            groupColor: g.color || '#ab47bc',
+                            memberId: m.id,
+                            deployVisible: m.deployVisible !== false,
+                            tok: m.tokenData
+                        });
+                    }
+                });
+            });
+        }
+        return { map: mapSecretTokens, campaign: campaignSecretTokens, encounters };
+    },
+    deploy: (scope, id, groupId, makeVisible) => {
+        if (scope === 'encounter' && groupId && window.vttEncounterGroups && typeof window.vttEncounterGroups.deployMember === 'function') {
+            return window.vttEncounterGroups.deployMember(groupId, id, null, null, (typeof makeVisible === 'boolean') ? makeVisible : undefined);
+        }
+        return deploySecretTokenToMap(scope, id);
+    },
+    deployGroup: (groupId) => {
+        if (groupId && window.vttEncounterGroups && typeof window.vttEncounterGroups.deployGroup === 'function') {
+            return window.vttEncounterGroups.deployGroup(groupId);
+        }
+        return [];
+    },
+    stash: (tok) => {
+        const list = Array.isArray(tok) ? tok : [tok];
+        const remaining = [];
+        let handled = 0;
+        if (window.vttEncounterGroups && typeof window.vttEncounterGroups.getGroups === 'function') {
+            const groups = window.vttEncounterGroups.getGroups();
+            list.forEach(t => {
+                if (!t || !t.id) return;
+                const ownerGrp = groups.find(g => g && Array.isArray(g.members) && g.members.some(m => m && m.id === t.id));
+                if (ownerGrp && window.vttEncounterGroups.hideMember(ownerGrp.id, t.id)) {
+                    handled++;
+                } else {
+                    remaining.push(t);
+                }
+            });
+        } else {
+            remaining.push(...list);
+        }
+        if (remaining.length > 0) {
+            // Salva sempre in "Questa Mappa" (non dipende dal tab aperto per caso nella finestra VTT!)
+            handled += stashTokensToSecretArea(remaining, 'map');
+        }
+        return handled;
+    }
 };

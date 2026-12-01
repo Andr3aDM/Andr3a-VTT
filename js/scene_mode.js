@@ -903,7 +903,7 @@
         if (window._vttSecretAreaApi && typeof window._vttSecretAreaApi.getTokens === 'function') {
             return window._vttSecretAreaApi.getTokens();
         }
-        return { map: [], campaign: [] };
+        return { map: [], campaign: [], encounters: [] };
     }
 
     function renderSecretDrawer() {
@@ -916,8 +916,9 @@
         const btn = document.getElementById('vsm-btn-secret');
         const data = getSecretAreaData();
         const mapList = Array.isArray(data.map) ? data.map : [];
+        const encList = Array.isArray(data.encounters) ? data.encounters : [];
         const campList = Array.isArray(data.campaign) ? data.campaign : [];
-        const total = mapList.length + campList.length;
+        const total = mapList.length + encList.length + campList.length;
         if (btn) btn.textContent = `${tr('🎩 Area Segreta')} (${total})`;
 
         if (!secretDrawerOpen) return;
@@ -930,11 +931,39 @@
         }
 
         const combined = []
-            .concat(mapList.map(t => ({ scope: 'map', scopeLbl: tr('Mappa'), tok: t })))
-            .concat(campList.map(t => ({ scope: 'campaign', scopeLbl: tr('Campagna'), tok: t })));
+            .concat(mapList.map(t => ({ scope: 'map', groupId: null, scopeLbl: tr('Mappa'), tok: t })))
+            .concat(encList.map(e => ({ scope: 'encounter', groupId: e.groupId, groupName: e.groupName, groupColor: e.groupColor, scopeLbl: `⚔️ ${e.groupName}`, tok: e.tok })))
+            .concat(campList.map(t => ({ scope: 'campaign', groupId: null, scopeLbl: tr('Campagna'), tok: t })));
 
         listEl.innerHTML = '';
-        combined.forEach(({ scope, scopeLbl, tok }) => {
+
+        // Se ci sono Gruppi d'Incontro con token nascosti, mostra pulsanti rapidi "⚔️ Schiera Gruppo" in cima
+        if (encList.length > 0 && window._vttSecretAreaApi && typeof window._vttSecretAreaApi.deployGroup === 'function') {
+            const byGroup = new Map();
+            encList.forEach(e => {
+                if (!byGroup.has(e.groupId)) byGroup.set(e.groupId, { id: e.groupId, name: e.groupName, color: e.groupColor, count: 0 });
+                byGroup.get(e.groupId).count++;
+            });
+            const grpBar = document.createElement('div');
+            grpBar.style.cssText = 'display:flex; flex-wrap:wrap; gap:5px; padding-bottom:6px; margin-bottom:4px; border-bottom:1px dashed rgba(171,71,188,0.35);';
+            byGroup.forEach(g => {
+                const gb = document.createElement('button');
+                gb.type = 'button';
+                gb.className = 'vsm-bar-btn purple';
+                gb.style.cssText = `padding:4px 8px; font-size:11px; border-left:3px solid ${g.color || '#ab47bc'};`;
+                gb.textContent = `⚔️ ${g.name} (${g.count})`;
+                gb.title = tr('Schiera tutto il gruppo in Scena e sulla Mappa');
+                gb.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    window._vttSecretAreaApi.deployGroup(g.id);
+                    render();
+                });
+                grpBar.appendChild(gb);
+            });
+            listEl.appendChild(grpBar);
+        }
+
+        combined.forEach(({ scope, groupId, scopeLbl, tok }) => {
             const row = document.createElement('div');
             row.className = 'vsm-secret-item';
             const src = getTokenImgSrc(tok);
@@ -965,7 +994,7 @@
             addVis.title = tr('Porta subito in Scena (visibile ai giocatori)');
             addVis.addEventListener('click', (e) => {
                 e.stopPropagation();
-                deployFromSecret(scope, tok.id, true);
+                deployFromSecret(scope, tok.id, true, groupId);
             });
 
             const addHid = document.createElement('button');
@@ -976,7 +1005,7 @@
             addHid.title = tr('Porta in Scena nascosto (Solo DM)');
             addHid.addEventListener('click', (e) => {
                 e.stopPropagation();
-                deployFromSecret(scope, tok.id, false);
+                deployFromSecret(scope, tok.id, false, groupId);
             });
 
             row.appendChild(thumb);
@@ -987,9 +1016,9 @@
         });
     }
 
-    function deployFromSecret(scope, tokenId, makeVisible) {
+    function deployFromSecret(scope, tokenId, makeVisible, groupId) {
         if (!window._vttSecretAreaApi || typeof window._vttSecretAreaApi.deploy !== 'function') return null;
-        const deployed = window._vttSecretAreaApi.deploy(scope, tokenId);
+        const deployed = window._vttSecretAreaApi.deploy(scope, tokenId, groupId, makeVisible);
         if (deployed) {
             if (makeVisible && deployed.visible === false) {
                 deployed.visible = true;

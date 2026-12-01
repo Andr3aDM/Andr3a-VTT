@@ -256,7 +256,7 @@ Selezionando un token sulla mappa si apre il pannello **🎯 Token Selezionato**
 - **🗑️ Mappa** toglie il token solo dalla mappa attuale; **🗑️ Campagna** lo elimina definitivamente dal roster salvato della campagna.
 - **📜 Mostro / Antagonista** apre la scheda creatura/antagonista assegnata (nascosto nei sistemi senza compendio mostri come NCS); **🧙 Scheda PG** apre la scheda del personaggio (cap. 15, 16 e 17).
 - **🪽 Quota / Volo e 🧭 Direzione (*Facing*):** imposta l'altitudine (`+30 ft` / `+9 m` con `− / + / ✕`, mostrando l'ombra di volo sotto la pedina e il badge integrato nelle pillole) e la direzione verso cui guarda il token (8 direzioni cardinali ruotabili a passi di `45°` con `↺ / ↻`).
-- **🕵️ Area Segreta + tendina `🗺️ Mappa` / `🌍 Campagna`:** sposta subito il token selezionato nell'Area Segreta nella destinazione scelta (cap. 7.4).
+- **🕵️ Area Segreta + tendina `🗺️ Mappa` / `⚔️ Gruppi d'Incontro` / `🌍 Campagna`:** sposta subito il token (o la selezione multipla) nell'Area Segreta o in un Gruppo d'Incontro della mappa memorizzandone la posizione esatta (cap. 7.4).
 
 ### 7.3 Spostamento e protezione dai bordi
 
@@ -265,19 +265,20 @@ Selezionando un token sulla mappa si apre il pannello **🎯 Token Selezionato**
 - **Shift + clic** aggiunge token alla selezione; trascinando una selezione multipla si muove tutto il gruppo.
 - I movimenti dei giocatori arrivano al Master e agli altri in tempo reale, senza scatti all'indietro.
 
-### 7.4 Area Segreta (Solo DM — Core, tutti i sistemi)
+### 7.4 Area Segreta e Gruppi d'Incontro (Solo DM — Core, tutti i sistemi)
 
-Una **zona franca riservata esclusivamente al Master** per parcheggiare mostri, PNG, rinforzi e incontri preparati senza lasciarli sul tavolo. Si apre dal pulsante rotondo **🕵️** nel dock in basso a destra (tra Token e Chat), che mostra il badge con il conteggio dei token archiviati.
+Una **zona franca riservata esclusivamente al Master** per parcheggiare mostri, PNG, rinforzi e interi incontri preparati senza lasciarli sul tavolo. Si apre dal pulsante rotondo **🕵️** nel dock in basso a destra (tra Token e Chat), che mostra il badge con il conteggio dei token nascosti, ed è **completamente unificata** con il cassetto **🎩 Area Segreta** della Modalità Scena.
 
 - **Finestra flessibile:** trascinabile liberamente sopra o fuori mappa, ridimensionabile e comprimibile alla sola intestazione con il pulsante **▴ / ▾**.
-- **Doppio archivio nella stessa finestra:**
-  - **🗺️ Questa Mappa:** i token vengono salvati insieme alla singola mappa.
+- **Tre schede nella stessa finestra:**
+  - **🗺️ Mappa:** token parcheggiati solo su questa mappa, con memoria della loro posizione originale.
+  - **⚔️ Incontri (Gruppi d'Incontro sulla mappa):** crea più gruppi colorati a fisarmonica (es. *Imboscata Ponte*, *Rinforzi Torre*) salvati con la singola mappa. Ogni componente conserva la propria **posizione esatta `(x, y)`** (anche se trascinato sulla finestra dell'Area Segreta), permette di impostare **singolarmente `👁️ Visibile` o `👻 Invisibile (Solo DM)` prima di schierarlo** (oltre al comando rapido per tutto il gruppo), può essere mostrato/nascosto **singolarmente (`▶` / `🙈`) o come intero gruppo (`⚔️ Mostra` / `🙈`)** in 1 clic aggiornando la posizione al nascondimento, e mostra **fantasmi anteprima Solo-DM (`📍`)** direttamente sulla mappa al passaggio del mouse. Eliminando un gruppo, eventuali token ancora nascosti vengono spostati al sicuro in **🗺️ Mappa**.
   - **🌍 Campagna:** i token restano disponibili su tutte le mappe della campagna e viaggiano nell'esportazione JSON della campagna.
-- **Come spostare i token:** trascina uno o più token dalla mappa direttamente sopra la finestra dell'Area Segreta (funziona anche se la finestra sta nella zona nera fuori mappa), oppure usa il pulsante **🕵️ Area Segreta** con la tendina **🗺️ Mappa / 🌍 Campagna** nel pannello del token selezionato.
-- **Come riportarli in mappa:** trascina la scheda del token dall'Area Segreta sulla mappa (si aggancia alla griglia nel punto di rilascio) oppure premi **→**.
-- **Azioni rapide su ogni scheda:** **→** (schiera in mappa), **👁️ / 🙈** (pre-imposta visibilità prima del rientro), **📋** (solo in Campagna: duplica in mappa lasciando intatto il modello), **⇄** (sposta tra Questa Mappa e Campagna), **✕** (elimina).
-- **Isolamento assoluto e zero fuga di effetti:** i token parcheggiati vengono rimossi dalla scena attiva — auree, condizioni ed effetti spariscono subito dal canvas, i giocatori (`player.html` / `STATE_SYNC`) non ricevono né vedono mai nulla dell'Area Segreta, e al rientro in mappa il token conserva il 100% delle sue impostazioni (visibilità, auree, condizioni, PV, statblock, taglia).
-- **Protezione dei Personaggi Giocatori (PG):** l'Area Segreta accetta solo mostri, PNG, sgherri ed evocazioni. Se provi a spostarci un PG, l'azione viene bloccata con un avviso e, in caso di drag su finestra fuori mappa, il PG torna al suo punto di partenza.
+- **Come spostare i token:** trascina uno o più token dalla mappa direttamente sopra la finestra dell'Area Segreta (o sopra un Gruppo d'Incontro se il tab `⚔️ Incontri` è aperto), oppure usa il pulsante **🕵️ Area Segreta** con la tendina di destinazione nel pannello del token selezionato (o il tasto **🎩** sulle carte in Modalità Scena).
+- **Come riportarli in mappa (senza sovrapposizioni):** con un clic (**→**, **⚔️ Mostra**, **▶** o **+ In Scena**) i token di **🗺️ Mappa** e di **⚔️ Incontri** tornano **esattamente nella posizione originale** dov'erano prima di essere nascosti; quelli da **🌍 Campagna** si dispongono in spirale sulla prima casella libera senza mai impilarsi. In alternativa puoi trascinare una scheda direttamente sul punto desiderato della mappa.
+- **Azioni rapide su ogni scheda (`🗺️ Mappa` / `🌍 Campagna`):** **→** (schiera in mappa), **👁️ / 🙈** (pre-imposta visibilità prima del rientro), **📋** (solo in Campagna: duplica in mappa lasciando intatto il modello), **⇄** (sposta tra Mappa e Campagna), **✕** (elimina).
+- **Isolamento assoluto e zero fuga di effetti:** i token parcheggiati vengono rimossi dalla scena attiva — auree, condizioni ed effetti spariscono subito dal canvas, i giocatori (`player.html` / `STATE_SYNC`) non ricevono né vedono mai nulla dell'Area Segreta né dei Gruppi d'Incontro, e al rientro in mappa il token conserva il 100% delle sue impostazioni (visibilità, auree, condizioni, PV, statblock, taglia, quota e direzione).
+- **Protezione dei Personaggi Giocatori (PG):** l'Area Segreta e i Gruppi d'Incontro accettano solo mostri, PNG, sgherri ed evocazioni. Se provi a spostarci un PG, l'azione viene bloccata con un avviso e, in caso di drag su finestra fuori mappa, il PG torna al suo punto di partenza.
 - **Iniziativa intelligente (5e, 7th Sea e futuri moduli):** se parcheggi un token durante un combattimento o una Sequenza attiva, esce temporaneamente dal Tracker (nascosto ai giocatori) senza spostare il turno attivo ma conserva il suo tiro; se rientra nello **stesso** scontro, riprende esattamente la sua posizione. Se lo scontro termina o ne inizia uno nuovo mentre è nell'Area Segreta, il vecchio tiro viene azzerato e il token rientra normalmente.
 
 ---
@@ -938,7 +939,7 @@ Selecting a token opens the **🎯 Token Selezionato** panel in the left sidebar
 - **🗑️ Mappa** removes the token from the current map only; **🗑️ Campagna** permanently deletes it from the campaign's saved roster.
 - **📜 Monster / Antagonist** opens the assigned creature/antagonist sheet (hidden in systems without a monster compendium such as NCS); **🧙 PC Sheet** opens the character sheet (ch. 15, 16 and 17).
 - **🪽 Elevation / Flying & 🧭 Facing:** sets token altitude (`+30 ft` / `+9 m` via `− / + / ✕`, rendering a flying drop-shadow under the token and an integrated badge among condition pills) and facing direction (8 compass directions rotatable in `45°` steps via `↺ / ↻`).
-- **🕵️ Secret Area + `🗺️ Map` / `🌍 Campaign` selector:** immediately stashes the selected token into the chosen Secret Area tab (ch. 7.4).
+- **🕵️ Secret Area + `🗺️ Map` / `⚔️ Encounter Groups` / `🌍 Campaign` selector:** immediately stashes the selected token(s) into the chosen Secret Area tab or Map Encounter Group while memorising their exact map coordinates (ch. 7.4).
 
 ### 7.3 Moving and map-edge protection
 
@@ -947,19 +948,20 @@ Selecting a token opens the **🎯 Token Selezionato** panel in the left sidebar
 - **Shift + click** adds tokens to the selection; dragging a multiple selection moves the whole group.
 - Player movements reach the GM and everyone else in real time, without jumping back.
 
-### 7.4 Secret Area (GM Only — Core, all systems)
+### 7.4 Secret Area & Map Encounter Groups (GM Only — Core, all systems)
 
-A **GM-only staging zone** to hold monsters, NPCs, reinforcements and prepared encounters off the live map. Opened from the round **🕵️** button in the bottom-right dock (between Tokens and Chat), complete with an item counter badge.
+A **GM-only staging zone** to hold monsters, NPCs, reinforcements and prepared encounters off the live map. Opened from the round **🕵️** button in the bottom-right dock (between Tokens and Chat), complete with a hidden-token counter badge, and **fully unified** with Scene Mode's **🎩 Secret Area** drawer.
 
 - **Flexible floating window:** draggable on or off the map, resizable, and collapsible down to its header bar via **▴ / ▾**.
-- **Two tabs in one window:**
-  - **🗺️ This Map:** saved inside the individual map's state.
+- **Three tabs in one window:**
+  - **🗺️ Map:** tokens stashed for this individual map, remembering their original coordinates.
+  - **⚔️ Encounters (Map Encounter Groups):** create multiple colour-coded accordion groups (e.g. *Bridge Ambush*, *Tower Reinforcements*) saved inside the map. Every member keeps its **exact `(x, y)` coordinates** (even when dragged onto the Secret Area window), lets you set **`👁️ Visible` or `👻 Invisible (GM Only)` individually for each component before deploying** (plus a 1-click group toggle), can be deployed or hidden **individually (`▶` / `🙈`) or as a full group (`⚔️ Deploy` / `🙈`)** while updating coordinates on hide, and displays **GM-only ghost previews (`📍`)** directly on the map on hover. Deleting a group safely moves any remaining hidden tokens to **🗺️ Map**.
   - **🌍 Campaign:** shared across every map in the campaign and exported with the campaign JSON.
-- **Stashing tokens:** drag one or more tokens from the map onto the Secret Area window (even when the window sits off-map in the black area), or click **🕵️ Secret Area** with the **🗺️ Map / 🌍 Campaign** selector in the selected-token panel.
-- **Deploying back to the map:** drag a token card from the Secret Area onto the map (snaps to grid where dropped) or press **→**.
-- **Per-card quick actions:** **→** (deploy), **👁️ / 🙈** (preset visibility before deploying), **📋** (Campaign tab only: duplicate onto the map while keeping the template), **⇄** (move between This Map and Campaign), **✕** (remove).
-- **Complete player isolation & zero effect bleed:** stashed tokens leave the active canvas — auras, conditions and effects vanish immediately, players (`player.html` / `STATE_SYNC`) never receive or see anything from the Secret Area, and deploying restores 100% of the token's properties (visibility, auras, conditions, HP, statblock, size).
-- **Player Character (PC) protection:** the Secret Area is exclusively for monsters, NPCs, brutes and summons. Attempting to hide a PC is blocked with a toast warning, and if dragged onto an off-map Secret Area window the PC snaps back to its starting position.
+- **Stashing tokens:** drag one or more tokens from the map onto the Secret Area window (or directly onto an Encounter Group when the `⚔️ Encounters` tab is open), click **🕵️ Secret Area** with the destination selector in the selected-token panel, or press **🎩** on cards in Scene Mode.
+- **Deploying back to the map (zero overlap):** 1-click deployment (**→**, **⚔️ Deploy**, **▶**, or **+ On Stage**) restores **🗺️ Map** and **⚔️ Encounters** tokens to their **exact saved map coordinates**; **🌍 Campaign** tokens spiral onto the nearest free grid cell so they never pile up on top of each other. You can also drag any card manually onto a specific spot on the map.
+- **Per-card quick actions (`🗺️ Map` / `🌍 Campaign`):** **→** (deploy), **👁️ / 🙈** (preset visibility before deploying), **📋** (Campaign tab only: duplicate onto the map while keeping the template), **⇄** (move between Map and Campaign), **✕** (remove).
+- **Complete player isolation & zero effect bleed:** stashed tokens leave the active canvas — auras, conditions and effects vanish immediately, players (`player.html` / `STATE_SYNC`) never receive or see anything from the Secret Area or Encounter Groups, and deploying restores 100% of the token's properties (visibility, auras, conditions, HP, statblock, size, elevation and facing).
+- **Player Character (PC) protection:** the Secret Area and Encounter Groups are exclusively for monsters, NPCs, brutes and summons. Attempting to hide a PC is blocked with a toast warning, and if dragged onto an off-map Secret Area window the PC snaps back to its starting position.
 - **Smart initiative (5e, 7th Sea and future modules):** stashing a token during an active combat or Sequence removes it from the tracker (hidden from players) without shifting the active turn while remembering its roll; redeploying during the **same** combat puts it back in its exact spot. If combat ends or a new combat begins while it is stashed, the old roll is cleared and it deploys as a normal token.
 
 ---
