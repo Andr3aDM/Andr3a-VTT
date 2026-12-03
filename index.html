@@ -845,6 +845,10 @@
         <button id="btn-toggle-aoe" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #ff5722; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Zone d'Effetto (AoE / Magie)">🪄</button>
         <button id="btn-toggle-audio" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #9c27b0; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Audio & Soundboard">🎵</button>
         <button id="btn-toggle-tokens" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #00897b; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Libreria Token (Cartella & In Mappa)">♟️</button>
+        <button id="btn-toggle-clocks" style="position: relative; border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #f59e0b; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); display: inline-flex; align-items: center; justify-content: center; padding: 0;" title="Orologi di Progresso / Conto alla Rovescia">
+            <span>⏱️</span>
+            <span id="clocks-dock-badge" style="display: none; position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 10px; background: #f59e0b; color: #111; font-size: 10px; font-weight: bold; align-items: center; justify-content: center; border: 1px solid #1a1a1a; box-sizing: border-box;">0</span>
+        </button>
         <button id="btn-toggle-secret-area" style="position: relative; border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #ab47bc; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); display: inline-flex; align-items: center; justify-content: center; padding: 0;" title="Area Segreta (Solo DM — Token fuori mappa)">
             <span>🕵️</span>
             <span id="secret-area-dock-badge" style="display: none; position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 10px; background: #ab47bc; color: #fff; font-size: 10px; font-weight: bold; align-items: center; justify-content: center; border: 1px solid #1a1a1a; box-sizing: border-box;">0</span>
@@ -892,6 +896,69 @@
             <!-- Griglia Token Parcheggiati -->
             <div id="secret-area-grid" style="flex: 1; overflow-y: auto; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; align-content: start;">
             </div>
+        </div>
+    </div>
+
+    <!-- Finestra Gestione Orologi di Progresso / Conto alla Rovescia (Solo DM — trascinabile e ridimensionabile) -->
+    <div id="dm-clocks-window" style="display: none; flex-direction: column; position: absolute; top: 65px; left: max(8px, calc(100vw - 418px)); width: 336px; height: 480px; min-width: 270px; min-height: 40px; max-width: 640px; max-height: 88vh; background: rgba(18, 20, 30, 0.97); border: 2px solid #f59e0b; border-radius: 8px; box-shadow: 0 8px 26px rgba(0,0,0,0.85); z-index: 1035; resize: both; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #eee; box-sizing: border-box;">
+        <div id="dm-clocks-header" style="background: linear-gradient(90deg, #3b260b, #231910); padding: 7px 10px; cursor: move; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #92400e; user-select: none; flex-shrink: 0; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
+                <span style="font-size: 14px;">⏱️</span>
+                <strong style="color: #fde68a; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" data-i18n="Orologi di Progresso">Orologi di Progresso</strong>
+                <span id="clocks-header-count" style="font-size: 10px; background: rgba(245,158,11,0.22); color: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 1px 6px; font-weight: bold; white-space: nowrap;">0/8</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                <button id="btn-collapse-clocks" type="button" style="display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 24px; height: 22px; background: rgba(255,255,255,0.08); color: #fde68a; border: 1px solid #b45309; border-radius: 4px; font-size: 12px; cursor: pointer;" title="Riduci a sola intestazione / Espandi">▴</button>
+                <button id="btn-close-clocks" type="button" style="display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 24px; height: 22px; background: transparent; color: #bbb; border: none; border-radius: 4px; font-size: 14px; cursor: pointer;" title="Chiudi Orologi">✕</button>
+            </div>
+        </div>
+
+        <div id="dm-clocks-body" style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; padding: 8px; gap: 8px;">
+            <div style="background: #141722; border: 1px solid #353b52; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;">
+                <input type="text" id="clock-new-title" maxlength="60" placeholder="Titolo (es. Rituale, Arrivo Guardie)..." style="width: 100%; margin: 0; padding: 5px 7px; background: #0e1018; color: #fff; border: 1px solid #475569; border-radius: 4px; font-size: 11.5px; box-sizing: border-box;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                    <select id="clock-new-segments" style="margin: 0; padding: 4px 5px; background: #0e1018; color: #eee; border: 1px solid #475569; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Numero di spicchi">
+                        <option value="4">4 spicchi</option>
+                        <option value="6" selected>6 spicchi</option>
+                        <option value="8">8 spicchi</option>
+                        <option value="12">12 spicchi</option>
+                    </select>
+                    <select id="clock-new-color" style="margin: 0; padding: 4px 5px; background: #0e1018; color: #eee; border: 1px solid #475569; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Colore orologio">
+                        <option value="#ef4444">🔴 Minaccia</option>
+                        <option value="#f59e0b" selected>🟠 Tempo</option>
+                        <option value="#a855f7">🟣 Rituale</option>
+                        <option value="#38bdf8">🔵 Indagine</option>
+                        <option value="#22c55e">🟢 Salvezza</option>
+                    </select>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                    <select id="clock-new-mode" style="margin: 0; padding: 4px 5px; background: #0e1018; color: #eee; border: 1px solid #475569; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Modalità di avanzamento">
+                        <option value="progress" selected>📈 Progresso (0→N)</option>
+                        <option value="countdown">⏳ Countdown (N→0)</option>
+                    </select>
+                    <select id="clock-new-vis" style="margin: 0; padding: 4px 5px; background: #0e1018; color: #eee; border: 1px solid #475569; border-radius: 4px; font-size: 11px; cursor: pointer;" title="Visibilità">
+                        <option value="public" selected>👥 Tutti (TV/PG)</option>
+                        <option value="dm">🔒 Solo DM</option>
+                    </select>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                    <select id="clock-new-scope" style="width: 112px; margin: 0; padding: 4px 5px; background: #0e1018; color: #eee; border: 1px solid #475569; border-radius: 4px; font-size: 10.5px; cursor: pointer;" title="Dove salvare l'orologio">
+                        <option value="map" selected>🗺️ Mappa</option>
+                        <option value="campaign">🌍 Campagna</option>
+                    </select>
+                    <label style="flex: 1; display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: #fde68a; cursor: pointer; margin: 0; user-select: none;" title="Aggancia al turno corrente nel Tracker Iniziativa: avanza/scala automaticamente alla fine del prossimo turno di questo personaggio">
+                        <input type="checkbox" id="clock-new-autoround" style="margin: 0; cursor: pointer;">
+                        <span data-i18n="🔁 Aggancia a Iniziativa">🔁 Aggancia a Iniziativa</span>
+                    </label>
+                </div>
+                <button id="btn-create-clock" type="button" style="width: 100%; padding: 6px; font-size: 11.5px; font-weight: bold; background: linear-gradient(135deg, #d97706, #b45309); color: #fff; border: 1px solid #fbbf24; border-radius: 5px; cursor: pointer;" data-i18n="+ Crea Orologio">+ Crea Orologio</button>
+            </div>
+
+            <div style="font-size: 10px; color: #9ca6c2; text-align: center; flex-shrink: 0;" data-i18n="I medaglioni sulla mappa e in Scena si spostano trascinandoli.">
+                I medaglioni sulla mappa e in Scena si spostano trascinandoli.
+            </div>
+
+            <div id="dm-clocks-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"></div>
         </div>
     </div>
 
@@ -986,6 +1053,20 @@
                 </label>
                 <button id="btn-close-chat" type="button" style="background: none; border: none; color: #aaa; cursor: pointer; font-size: 14px; padding: 0 4px;" title="Chiudi Chat">✕</button>
             </div>
+        </div>
+        <div id="chat-toast-options" style="display: flex; align-items: center; gap: 4px; padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid #2c3140; font-size: 10.5px; color: #94a3b8; flex-shrink: 0;">
+            <span style="white-space: nowrap;" title="Quando la Chat è chiusa i tiri appaiono come Toast a scomparsa">✨ Toast:</span>
+            <select id="chat-toast-style-select" style="flex: 1; min-width: 0; margin: 0; padding: 1px 4px; height: 20px; background: #111; color: #fde68a; border: 1px solid #444; border-radius: 4px; font-size: 10.5px; cursor: pointer;" title="Stile del Toast a scomparsa quando la Chat è chiusa">
+                <option value="1">Stendardo</option>
+                <option value="2">Emblema TV</option>
+                <option value="3">Minimal</option>
+                <option value="off">Off (apri Chat)</option>
+            </select>
+            <select id="chat-toast-pos-select" style="width: 78px; margin: 0; padding: 1px 3px; height: 20px; background: #111; color: #cbd5e1; border: 1px solid #444; border-radius: 4px; font-size: 10.5px; cursor: pointer;" title="Posizione Toast">
+                <option value="bottom-center">Basso</option>
+                <option value="top-center">Alto</option>
+                <option value="bottom-right">Basso Dx</option>
+            </select>
         </div>
         <ul id="chat-log" style="list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px;"></ul>
         <div id="chat-composer" style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #383838; padding-top: 6px; margin-top: 6px;">
@@ -1132,6 +1213,20 @@
                 <input type="checkbox" id="hide-toolbar-toggle"> 
                 <span data-i18n="Nascondi Barra Giocatori (Modalit&agrave; TV)">Nascondi Barra Giocatori (Modalit&agrave; TV)</span>
             </label>
+            <div style="display:flex; align-items:center; gap:4px; padding-left:18px; font-size:11px; color:#fde68a;">
+                <span data-i18n="📺 Toast TV:" style="white-space:nowrap;">📺 Toast TV:</span>
+                <select id="dm-tv-toast-style" style="flex:1; min-width:0; margin:0; padding:2px 4px; background:#141414; color:#fde68a; border:1px solid #555; border-radius:4px; font-size:11px; cursor:pointer;" title="Stile Toast tiri in Modalità TV">
+                    <option value="2">Emblema TV</option>
+                    <option value="1">Stendardo</option>
+                    <option value="3">Minimal</option>
+                    <option value="silent">Solo Dadi 3D</option>
+                </select>
+                <select id="dm-tv-toast-pos" style="width:76px; margin:0; padding:2px 3px; background:#141414; color:#cbd5e1; border:1px solid #555; border-radius:4px; font-size:11px; cursor:pointer;" title="Posizione Toast">
+                    <option value="bottom-center">Basso</option>
+                    <option value="top-center">Alto</option>
+                    <option value="bottom-right">Basso Dx</option>
+                </select>
+            </div>
             <label style="display:flex; align-items:center; gap:5px; cursor:pointer; color: #4caf50; font-weight: bold;">
                 <input type="checkbox" id="lock-dm-map-toggle"> 
                 <span>Blocca Movimento Mappa Master</span>
@@ -1514,7 +1609,7 @@
 
     <script src="js/dice.js?v=128"></script>
     <script src="js/audio.js?v=120"></script>
-    <script src="js/dm.js?v=218"></script>
+    <script src="js/dm.js?v=220"></script>
     <script src="js/undo_redo.js?v=1"></script>
     <script src="js/token_marks.js?v=1"></script>
     <script src="js/drag_ruler.js?v=2"></script>
@@ -1541,7 +1636,9 @@
     <!-- modulo:7thsea -->
     <script src="js/systems/7thsea/initiative.js?v=11"></script>
     <!-- /modulo:7thsea -->
+    <script src="js/progress_clocks.js?v=2"></script>
     <script src="js/dice3d.js?v=2"></script>
+    <script src="js/roll_toast.js?v=2"></script>
 <script>
     document.querySelectorAll('.section h3').forEach(h3 => {
         h3.addEventListener('click', () => {
@@ -1549,7 +1646,7 @@
         });
     });
 </script>
-<script src="js/lang.js?v=52"></script>
+<script src="js/lang.js?v=54"></script>
 
     
 

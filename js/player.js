@@ -790,6 +790,13 @@ network.onMessage((data, peerId) => {
         return;
     }
 
+    if (data.type === 'CLOCKS_SYNC') {
+        if (window.vttProgressClocks && typeof window.vttProgressClocks.applyRemoteState === 'function') {
+            window.vttProgressClocks.applyRemoteState(data.payload);
+        }
+        return;
+    }
+
     if (data.type === 'DIAG_SET') {
         if (network.mode === 'client' && window.vttDiag) window.vttDiag.enable(!!(data.payload && data.payload.on));
         return;
@@ -823,9 +830,10 @@ network.onMessage((data, peerId) => {
         if (window.appendRollToChat) {
             if (window.lastRollId === payload.id) return;
             window.lastRollId = payload.id;
+            const suppressChat = !!(window.vttRollToast && window.vttRollToast.shouldSuppressChatOpen());
             window.appendRollToChat(payload);
             const cp = document.getElementById('chat-panel');
-            if (cp) cp.style.display = 'flex';
+            if (cp && !suppressChat) cp.style.display = 'flex';
         }
     } else if (data.type === 'CHAT_PEERS') {
         if (data.payload && Array.isArray(data.payload.players)) {
@@ -1368,6 +1376,7 @@ network.onMessage((data, peerId) => {
         // --- Toolbar Visibility (Modalità TV Master) ---
         if (typeof state.hideToolbar !== 'undefined') {
             isToolbarHiddenByDm = !!state.hideToolbar;
+            window._vttTvHiddenByDm = isToolbarHiddenByDm;
             if (isToolbarHiddenByDm) {
                 togglePlayerToolbar(false);
                 if (btnToggleToolbar) btnToggleToolbar.style.display = 'none';

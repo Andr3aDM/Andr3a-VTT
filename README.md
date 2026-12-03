@@ -281,6 +281,15 @@ Una **zona franca riservata esclusivamente al Master** per parcheggiare mostri, 
 - **Protezione dei Personaggi Giocatori (PG):** l'Area Segreta e i Gruppi d'Incontro accettano solo mostri, PNG, sgherri ed evocazioni. Se provi a spostarci un PG, l'azione viene bloccata con un avviso e, in caso di drag su finestra fuori mappa, il PG torna al suo punto di partenza.
 - **Iniziativa intelligente (5e, 7th Sea e futuri moduli):** se parcheggi un token durante un combattimento o una Sequenza attiva, esce temporaneamente dal Tracker (nascosto ai giocatori) senza spostare il turno attivo ma conserva il suo tiro; se rientra nello **stesso** scontro, riprende esattamente la sua posizione. Se lo scontro termina o ne inizia uno nuovo mentre è nell'Area Segreta, il vecchio tiro viene azzerato e il token rientra normalmente.
 
+### 7.5 Orologi di Progresso & Conto alla Rovescia (Core, tutti i sistemi)
+
+Strumento leggero per tracciare rituali, inseguimenti, allarmi e conti alla rovescia su **5e, 7th Sea e Non Cedere al Sonno**. Si apre dal pulsante rotondo **⏱️** nel dock in basso a destra del Master (tra Token e Area Segreta) in una finestra **spostabile, ridimensionabile e comprimibile** (`▴ / ▾`).
+
+- **Medaglioni SVG spostabili ovunque:** fino a 8 orologi (`4 / 6 / 8 / 12` spicchi) con ghiera dorata tematica e scelta del colore, trascinabili liberamente sia sulla **Mappa Tattica** sia sopra la **Modalità Scena**. Anche i **Giocatori** possono spostare i medaglioni sul proprio schermo (restando in sola lettura, senza alterare gli altri dispositivi né il valore); gli orologi **🔒 Solo DM** non vengono mai inviati in rete.
+- **Doppia modalità:** **📈 Progresso (`0 → N`)** oppure **⏳ Conto alla Rovescia (`N → 0`)** con pulsazione d'allerta al completamento o sull'ultimo spicchio. Sul medaglione del Master trovi clic sinistro (`+1`), clic destro (`−1`) e i pulsanti rapidi **`−`**, **`+`/`⏳`**, **`↺` (ripristina)**, **`👁️`/`🔒`** e **`🔁`**.
+- **Aggancio al turno di Iniziativa (`🔁`):** premendo `🔁` durante un combattimento (es. nel turno di un personaggio), l'orologio si ancora a quel turno e avanza/scala automaticamente **al termine del prossimo turno di quel personaggio** (come le auree e gli effetti a tempo; su 7th Sea avanza al *Nuovo Round*).
+- **Salvataggio flessibile:** scegli per singolo orologio se salvarlo sulla **🗺️ Mappa** o sull'intera **🌍 Campagna** (così attraversa più mappe, es. *Allerta della Città*).
+
 ---
 
 ## 8. Punti Ferita, aure e condizioni
@@ -349,6 +358,9 @@ Si apre con **⚔️ Tracker Iniziativa** in alto. Questo capitolo descrive il t
 - Il 20 naturale viene evidenziato (**★ Naturale 20! ★**) e l'1 naturale segnalato (**⚠ Naturale 1! ⚠**).
 
 **💬 Chat & Storico Tiri:** raccoglie tutti i tiri (inclusi quelli dalle schede, dai compendi e dai conflitti di Non Cedere al Sonno) e i **messaggi testuali** tra Master e giocatori. I tiri del Master sono **segreti** per impostazione predefinita: spunta **Invia a Player** per mostrarli ai giocatori. Dal selettore **Destinatario (`A:`)** puoi scrivere a **👥 Tutti**, **🔒 Solo Master** (lato giocatore) oppure inviare un **sussurro privato (*Whisper*)** a un singolo giocatore connesso (evidenziato in viola e visibile solo a mittente e destinatario). Ogni tiro compare una sola volta, anche se arriva da più canali.
+- **✨ Toast tiri di dado a scomparsa (Chat chiusa e Modalità TV):** quando la finestra Chat è **chiusa** (e sempre in **Modalità TV**, dove la Chat non si apre mai da sola), tutti i tiri — da Pannello Dadi, Scheda PG, Scheda Mostro, 7th Sea e NCS — restano salvati nello storico Chat ma appaiono come **Toast animati a scomparsa automatica (`5,5 s`, pausa su hover, clic per chiudere)**. Quando la Chat è già **aperta**, i tiri si leggono normalmente in Chat senza toast ridondanti.
+  - **3 stili e 3 posizioni selezionabili per singolo dispositivo** direttamente nella barra in cima alla Chat (**`Stendardo & Sigilli`**, **`Emblema Epico TV`**, **`Pillola Minimal`** oppure **`Off (apri Chat)`**; per la TV il Master ha il selettore dedicato **📺 Toast TV** sotto *Nascondi Barra Giocatori* con default *Emblema TV* o *Solo Dadi 3D*).
+  - **Effetti dedicati:** **✨ Critico Naturale 20** (oro + fascio luminoso *shimmer*), **💀 Fallimento Critico 1** (cremisi + *shake*), **⚔️ Incrementi 7th Sea** (stelle d'oro animate in sequenza `★`, badge **`👑 COLPO DA MAESTRO!`** da 4+ Incrementi, avviso **`☠️ 15 per Incremento`** col +5 attivo) e **🌙 Non Cedere al Sonno**.
 
 ---
 
@@ -964,6 +976,15 @@ A **GM-only staging zone** to hold monsters, NPCs, reinforcements and prepared e
 - **Player Character (PC) protection:** the Secret Area and Encounter Groups are exclusively for monsters, NPCs, brutes and summons. Attempting to hide a PC is blocked with a toast warning, and if dragged onto an off-map Secret Area window the PC snaps back to its starting position.
 - **Smart initiative (5e, 7th Sea and future modules):** stashing a token during an active combat or Sequence removes it from the tracker (hidden from players) without shifting the active turn while remembering its roll; redeploying during the **same** combat puts it back in its exact spot. If combat ends or a new combat begins while it is stashed, the old roll is cleared and it deploys as a normal token.
 
+### 7.5 Progress Clocks & Countdowns (Core, all systems)
+
+Lightweight vector tool for tracking rituals, chases, alarms and countdowns across **5e, 7th Sea and Don't Rest Your Head**. Opened from the round **⏱️** button in the GM's bottom-right dock (between Tokens and Secret Area) inside a **draggable, resizable and collapsible** window (`▴ / ▾`).
+
+- **Freely draggable SVG medallions:** up to 8 clocks (`4 / 6 / 8 / 12` segments) with a golden thematic bezel and colour picker, draggable anywhere over both the **Tactical Map** and **Scene Mode**. **Players** can also drag medallions locally on their own screen (strictly read-only, never affecting other devices or the clock's value); **🔒 GM Only** clocks are never sent over the network.
+- **Dual mode:** **📈 Progress (`0 → N`)** or **⏳ Countdown (`N → 0`)** with a pulsing alert when completed or on the last segment. On the GM's medallion you get left-click (`+1`), right-click (`−1`) and quick buttons **`−`**, **`+`/`⏳`**, **`↺` (reset)**, **`👁️`/`🔒`** and **`🔁`**.
+- **Initiative turn hook (`🔁`):** clicking `🔁` during combat (e.g. on a character's turn) anchors the clock to that turn so it advances/counts down automatically **at the end of that character's next turn** (matching timed auras and effects; in 7th Sea it ticks on *New Round*).
+- **Flexible persistence:** choose per clock whether to save it on the **🗺️ Map** or across the whole **🌍 Campaign** (e.g. *City Alert*).
+
 ---
 
 ## 8. Hit points, auras and conditions
@@ -1032,6 +1053,9 @@ Opened with **⚔️ Tracker Iniziativa** at the top. This chapter describes the
 - Natural 20s (**★ Naturale 20! ★**) and natural 1s (**⚠ Naturale 1! ⚠**) are highlighted.
 
 **💬 Chat & Roll history:** collects every roll (including sheets, compendiums and Don't Rest Your Head conflicts) as well as **text chat** between GM and players. GM rolls are **secret** by default: tick **Invia a Player** to show them to players. Using the **Recipient (`To:`)** selector you can message **👥 Everyone**, **🔒 GM Only** (from a player) or send a **private Whisper** to a single connected player (highlighted in purple and visible only to sender and recipient). Every roll appears only once, even if it arrives through more than one channel.
+- **✨ Auto-dismissing Dice Roll Toasts (Closed Chat & TV Mode):** whenever the Chat window is **closed** (and always in **TV Mode**, where Chat never pops open automatically), every roll — from Dice Panel, PC Sheet, Monster Statblock, 7th Sea and DRYH — is still saved in Chat history while appearing as an **animated auto-dismissing Toast (`5.5 s`, pauses on hover, click to dismiss)**. When Chat is already **open**, rolls display directly in Chat with no redundant toast.
+  - **3 styles & 3 positions per device** chosen right from the compact bar at the top of Chat (**`Banner`**, **`TV Emblem`**, **`Minimal`**, or **`Off (open Chat)`**; for TV Mode the GM has a dedicated **📺 TV Toast** selector under *Hide Player Toolbar* defaulting to *TV Emblem* or *3D Dice only*).
+  - **Dedicated visual effects:** **✨ Natural 20 Crit** (gold glow + diagonal shimmer), **💀 Natural 1 Fumble** (crimson glow + short shake), **⚔️ 7th Sea Raises** (sequentially popping gold stars `★`, **`👑 MASTERSTROKE!`** for 4+ Raises, **`☠️ 15 per Incremento`** warning when +5 is active) and **🌙 Don't Rest Your Head**.
 
 ---
 

@@ -397,6 +397,20 @@
             <strong style="color: #2196f3; font-size: 13px;">💬 Chat &amp; Tiri</strong>
             <button id="btn-close-chat" type="button" style="background: none; border: none; color: #aaa; cursor: pointer; font-size: 14px; padding: 0 4px;" title="Chiudi Chat">✕</button>
         </div>
+        <div id="chat-toast-options" style="display: flex; align-items: center; gap: 4px; padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid #2c3140; font-size: 10.5px; color: #94a3b8; flex-shrink: 0;">
+            <span style="white-space: nowrap;" title="Quando la Chat è chiusa i tiri appaiono come Toast a scomparsa">✨ Toast:</span>
+            <select id="chat-toast-style-select" style="flex: 1; min-width: 0; margin: 0; padding: 1px 4px; height: 20px; background: #111; color: #fde68a; border: 1px solid #444; border-radius: 4px; font-size: 10.5px; cursor: pointer;" title="Stile del Toast a scomparsa quando la Chat è chiusa">
+                <option value="1">Stendardo</option>
+                <option value="2">Emblema TV</option>
+                <option value="3">Minimal</option>
+                <option value="off">Off (apri Chat)</option>
+            </select>
+            <select id="chat-toast-pos-select" style="width: 78px; margin: 0; padding: 1px 3px; height: 20px; background: #111; color: #cbd5e1; border: 1px solid #444; border-radius: 4px; font-size: 10.5px; cursor: pointer;" title="Posizione Toast">
+                <option value="bottom-center">Basso</option>
+                <option value="top-center">Alto</option>
+                <option value="bottom-right">Basso Dx</option>
+            </select>
+        </div>
         <ul id="chat-log" style="list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px;"></ul>
         <div id="chat-composer" style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #383838; padding-top: 6px; margin-top: 6px;">
             <div style="display: flex; align-items: center; gap: 5px;">
@@ -544,12 +558,14 @@
     <script src="js/systems/ncs/coins.js?v=2"></script>
     <!-- /modulo:ncs -->
     <script src="js/diagnostica.js?v=1"></script>
-    <script src="js/player.js?v=187"></script>
+    <script src="js/player.js?v=189"></script>
     <script src="js/token_marks.js?v=1"></script>
     <script src="js/drag_ruler.js?v=2"></script>
     <script src="js/scene_mode.js?v=7"></script>
+    <script src="js/progress_clocks.js?v=2"></script>
     <script src="js/dice3d.js?v=2"></script>
-<script src="js/lang.js?v=51"></script>
+    <script src="js/roll_toast.js?v=2"></script>
+<script src="js/lang.js?v=54"></script>
 
     
 

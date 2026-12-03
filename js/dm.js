@@ -648,6 +648,9 @@ network.onMessage((data, peerId) => {
             if (window.vttSceneMode && typeof window.vttSceneMode.syncToPeer === 'function') {
                 window.vttSceneMode.syncToPeer(peerId);
             }
+            if (window.vttProgressClocks && typeof window.vttProgressClocks.syncToPeer === 'function') {
+                window.vttProgressClocks.syncToPeer(peerId);
+            }
         }, 150);
     } else if (data.type === 'DIAG_REPORT_PART') {
         receiveDiagPart(data.payload, peerId);
@@ -721,9 +724,10 @@ network.onMessage((data, peerId) => {
         if (window.appendRollToChat) {
             if (window.lastRollId === data.payload?.id) return;
             window.lastRollId = data.payload?.id;
+            const suppressChat = !!(window.vttRollToast && window.vttRollToast.shouldSuppressChatOpen());
             window.appendRollToChat(data.payload);
             const cp = document.getElementById('chat-panel');
-            if (cp) cp.style.display = 'flex';
+            if (cp && !suppressChat) cp.style.display = 'flex';
         }
         // Rimbalza il tiro del giocatore a tutti gli altri giocatori (tranne a chi l'ha inviato)
         if (network.mode === 'host') {
@@ -2518,6 +2522,7 @@ function getEngineMapState() {
         tokens: engine.tokens.map(t => ({...t, imageObj: null})),
         secretTokens: (typeof getSerializedMapSecretTokens === 'function') ? getSerializedMapSecretTokens() : [],
         encounterGroups: (window.vttEncounterGroups && typeof window.vttEncounterGroups.serializeForMap === 'function') ? window.vttEncounterGroups.serializeForMap() : [],
+        progressClocks: (window.vttProgressClocks && typeof window.vttProgressClocks.serializeForMap === 'function') ? window.vttProgressClocks.serializeForMap() : [],
         sceneMode: (window.vttSceneMode && typeof window.vttSceneMode.serializeForMap === 'function') ? window.vttSceneMode.serializeForMap() : null,
         shapes: engine.shapes,
         initiative: engine.initiative,
@@ -2783,6 +2788,9 @@ document.getElementById('btn-load-map').addEventListener('click', async () => {
                 }
                 if (window.vttEncounterGroups && typeof window.vttEncounterGroups.loadFromMap === 'function') {
                     window.vttEncounterGroups.loadFromMap(state.encounterGroups);
+                }
+                if (window.vttProgressClocks && typeof window.vttProgressClocks.loadFromMap === 'function') {
+                    window.vttProgressClocks.loadFromMap(state.progressClocks);
                 }
                 if (window.vttSceneMode && typeof window.vttSceneMode.loadFromMap === 'function') {
                     window.vttSceneMode.loadFromMap(state.sceneMode);
@@ -3607,6 +3615,9 @@ async function loadCampaignTokensFor(campaignId) {
             }
             if (typeof loadCampaignSecretTokensFromCampaign === 'function') {
                 loadCampaignSecretTokensFromCampaign(campObj && campObj.secretTokens);
+            }
+            if (window.vttProgressClocks && typeof window.vttProgressClocks.loadFromCampaign === 'function') {
+                window.vttProgressClocks.loadFromCampaign(campObj && campObj.progressClocks);
             }
             // Filtra e assicura il tag di appartenenza campaignId
             loaded = loaded.filter(t => !t.campaignId || t.campaignId === campaignId);
@@ -7598,6 +7609,9 @@ function resetSecretAreaState(clearCampaignToo = false) {
     if (clearCampaignToo) campaignSecretTokens = [];
     if (window.vttEncounterGroups && typeof window.vttEncounterGroups.resetForMap === 'function') {
         window.vttEncounterGroups.resetForMap();
+    }
+    if (window.vttProgressClocks && typeof window.vttProgressClocks.resetState === 'function') {
+        window.vttProgressClocks.resetState(clearCampaignToo);
     }
     renderSecretAreaUI();
 }
