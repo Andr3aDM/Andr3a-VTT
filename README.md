@@ -168,6 +168,12 @@ Pannello **🗺️ Mappa & Griglia**.
 - **Sincronizza Vista Giocatori (Pan/Zoom):** i giocatori vedono la mappa con lo stesso spostamento e ingrandimento del Master.
 - **Sincronizza Posizione Immagine (Master comanda):** la posizione delle immagini condivise segue quella del Master.
 - **Nascondi Barra Giocatori (Modalità TV):** nasconde i pulsanti sullo schermo giocatori.
+- **📐 Regia TV 1:1 (Miniature Fisiche — solo in Modalità TV):** menu compatto (parte sempre chiuso) dentro *Mappa & Griglia* dedicato a chi gioca su TV orizzontale collegata sia come 2° monitor locale sia via web (es. tablet + adattatore USB-C/HDMI); in gioco classico resta del tutto inattivo:
+  - **Calibrazione fisica al millimetro:** preset TV salvabili, tasti rapidi pollici TV (`32"`–`55"`), 3 sagome di verifica sul vetro (**💳 Carta di Credito `85,6 × 54 mm`**, **📏 Righello `10 cm`**, **♟️ Griglia `2×2` + basetta `Ø 25 mm`**, attivabili anche con il tasto **`C`** sulla TV), rifinitura fine `px/in` e scelta misura quadretto (`25,4 / 25 / 28 / 30 mm`).
+  - **🔒 Blocca Scala 1:1 & 🎯 Centra TV:** blocca lo zoom sulla TV e ricalcola automaticamente la scala reale ad ogni cambio mappa o dimensione griglia; con *Sincronizza Vista* (o *Centra TV*) la TV segue lo spostamento del Master senza mai alterare la scala `1"`.
+  - **🟦 Riquadro Inquadratura TV (Solo DM):** cornice tratteggiata ciano sulla mappa del Master che mostra esattamente quali celle stanno entrando nella TV.
+  - **👻 Nascondi Token PG su TV:** nasconde i soli PG sulla TV per usare miniature fisiche sul vetro, lasciando visibili mostri, PNG, evocazioni, AoE e nebbia.
+  - **🔄 Ruota mappa TV (`0° / 90° / 180° / 270°`):** ruota la mappa sulla TV a passi di 90° riempiendo lo schermo senza bande nere (ideale per mappe verticali su TV orizzontale) e rimappando automaticamente tocco e trascinamento.
 - **Blocca Movimento Mappa Master:** impedisce di spostare per errore la mappa nella console.
 - **Blocca Mappa Player:** impedisce ai giocatori di spostare e ingrandire la mappa.
 
@@ -224,6 +230,11 @@ La parte sinistra della Console del Master è progettata per lasciare tutto il p
 - **Impostazioni Nebbia** (compaiono automaticamente quando selezioni Aggiungi o Cancella Nebbia): forma del pennello (Cerchio / Quadrato) e dimensione (predefinita 150 px).
 - **☁️ Copri tutto di Nebbia** copre l'intera mappa; **🌤️ Rimuovi tutta la Nebbia** la elimina.
 - Il Master vede la nebbia semitrasparente (circa 55%) per poter lavorare sotto; per i giocatori è completamente opaca. I giocatori non possono selezionare, pingare o interagire con ciò che sta sotto la nebbia.
+- **🚪 Stanze & Porte — Svela Nebbia in 1 clic (Solo DM):** accessibile dal pulsante circolare **`🚪`** nel dock di destra (finestra spostabile, ridimensionabile e collassabile, salvata per singola mappa, 0 byte in rete):
+  - **Tracciamento Rettangolo (`▭`) e Poligono (`⬡`):** disegni in anticipo stanze rettangolari o poligonali irregolari (in modalità Poligono chiudi facilmente con **clic sul 1° vertice verde**, **doppio clic**, **`Invio`**, **tasto destro** o il pulsante **`✔ Chiudi Stanza`**).
+  - **Porte `🚪`/`👁️` cliccabili anche in `↖️ Muovi`:** 1 clic sul badge porta (invisibile ai giocatori e alla TV) svela o ricopre l'intera stanza nella Nebbia di Guerra (compatibile con **`Ctrl+Z` / `Ctrl+Y`**); trascinando il badge lo posizioni sulla soglia reale della porta.
+  - **Rinomina inline & Eliminazione sicura:** clicca sul nome della stanza nel pannello di regia per rinominarla sul posto; eliminandola (`🗑️`), di default la nebbia viene ripristinata a coprire l'area della stanza.
+  - **Collegamento ai Gruppi d'Incontro (`⚔️`):** puoi collegare una stanza a un Gruppo d'Incontro dell'Area Segreta; svelando la stanza in 1 clic vengono schierati automaticamente anche i mostri nelle loro posizioni salvate (rispettando `👁️/👻` di ciascuno).
 
 ---
 
@@ -863,6 +874,12 @@ In **👥 Gestione Party** enter the players' names. These names are used to ass
 - **Sync Player View (Pan/Zoom):** players see the map with the GM's pan and zoom.
 - **Sync Image Position (GM controls):** shared images follow the GM's positioning.
 - **Hide Player Bar (TV Mode):** hides the buttons on the player screen.
+- **📐 TV 1:1 Scale (Physical Minis — TV Mode only):** compact collapsible panel (always starts closed) inside *Map & Grid* designed for horizontal tabletop TVs connected either as a local 2nd monitor or over the web (e.g. tablet + USB-C/HDMI adapter); stays completely inactive in classic play:
+  - **Millimetre-accurate physical calibration:** saved TV presets, quick diagonal buttons (`32"`–`55"`), 3 glass guides (**💳 Credit Card `85.6 × 54 mm`**, **📏 `10 cm` Ruler**, **♟️ `2×2` Grid + `Ø 25 mm` base**, also toggleable with **`C`** on the TV), fine `px/in` slider, and square size selector (`25.4 / 25 / 28 / 30 mm`).
+  - **🔒 Lock 1:1 Scale & 🎯 Center TV:** locks zoom on the TV and automatically recalculates the real physical scale whenever the map or grid size changes; with *Sync Player View* (or *Center TV*) the TV pans with the GM while keeping `1"` scale locked.
+  - **🟦 TV Viewport Frame (GM Only):** cyan dashed outline on the GM's map showing the exact cells currently fitting on the TV.
+  - **👻 Hide PC Tokens on TV:** hides only Player Characters on the TV so players can place physical miniatures on the glass while monsters, NPCs, summons, AoE, and fog remain visible.
+  - **🔄 Rotate TV map (`0° / 90° / 180° / 270°`):** rotates the map on the TV in 90° steps filling the screen edge-to-edge without black bars (ideal for vertical dungeons on a horizontal TV), remapping touch/drag coordinates automatically.
 - **Lock GM Map Movement:** prevents accidentally moving the map in the console.
 - **Lock Player Map:** prevents players from panning and zooming.
 
@@ -919,6 +936,11 @@ The left side of the GM Console is designed so the **Selected Token** panel fits
 - **Fog settings** (appear automatically when Add Fog or Erase Fog is active): brush shape (Circle / Square) and size (default 150 px).
 - **☁️ Cover Fog** covers the whole map; **🌤️ Clear Fog** removes it.
 - The GM sees the fog semi-transparent (about 55%) to work underneath; for players it is fully opaque. Players cannot select, ping or interact with anything under the fog.
+- **🚪 Rooms & Doors — 1-Click Fog Reveal (GM Only):** opened from the circular **`🚪`** button on the right dock (draggable, resizable, collapsible window, saved per map, 0 network bytes):
+  - **Rectangle (`▭`) & Polygon (`⬡`) drawing:** pre-trace rectangular or irregular rooms (in Polygon mode close easily by **clicking the 1st green vertex**, **double-clicking**, pressing **`Enter`**, **right-clicking**, or clicking **`✔ Close Room`**).
+  - **Clickable `🚪`/`👁️` doors even in `↖️ Move` mode:** 1 click on the door badge (invisible to players and TV) reveals or re-covers the entire room in Fog of War (**`Ctrl+Z` / `Ctrl+Y`** compatible); drag the badge to place it right on the map doorway.
+  - **Inline rename & safe deletion:** click any room's name in the panel to rename it inline; deleting a room (`🗑️`) restores Fog of War over its area by default.
+  - **Encounter Group link (`⚔️`):** optionally link a room to a Secret Area Encounter Group so revealing the room in 1 click also deploys its monsters at their saved positions (respecting each member's `👁️/👻` visibility).
 
 ---
 

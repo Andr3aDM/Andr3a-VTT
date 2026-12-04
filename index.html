@@ -842,6 +842,10 @@
     <div id="dm-floating-tools" style="position: absolute; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px;">
         <button id="btn-toggle-campaign" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #00bcd4; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Regia & Campagna (P2P, Salvataggi, Party)">⚙️</button>
         <button id="btn-toggle-map" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #4caf50; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Mappa & Griglia (Caricamento, Griglia, Visuale)">🗺️</button>
+        <button id="btn-toggle-fog-rooms" style="position: relative; border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #38bdf8; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); display: inline-flex; align-items: center; justify-content: center; padding: 0;" title="Stanze & Porte — Svela Nebbia in 1 clic (Solo DM)">
+            <span>🚪</span>
+            <span id="fog-rooms-dock-badge" style="display: none; position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 10px; background: #38bdf8; color: #082f49; font-size: 10px; font-weight: bold; align-items: center; justify-content: center; border: 1px solid #1a1a1a; box-sizing: border-box;">0</span>
+        </button>
         <button id="btn-toggle-aoe" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #ff5722; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Zone d'Effetto (AoE / Magie)">🪄</button>
         <button id="btn-toggle-audio" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #9c27b0; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Audio & Soundboard">🎵</button>
         <button id="btn-toggle-tokens" style="border-radius: 50%; width: 50px; height: 50px; font-size: 24px; background: #222; border: 2px solid #00897b; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" title="Libreria Token (Cartella & In Mappa)">♟️</button>
@@ -959,6 +963,44 @@
             </div>
 
             <div id="dm-clocks-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"></div>
+        </div>
+    </div>
+
+    <!-- Finestra Gestione Stanze & Porte — Svela Nebbia in 1 clic (Solo DM — spostabile e ridimensionabile) -->
+    <div id="dm-fog-rooms-window" style="display: none; flex-direction: column; position: absolute; top: 70px; left: max(8px, calc(100vw - 418px)); width: 326px; height: 440px; min-width: 265px; min-height: 40px; max-width: 620px; max-height: 86vh; background: rgba(16, 20, 30, 0.97); border: 2px solid #38bdf8; border-radius: 8px; box-shadow: 0 8px 26px rgba(0,0,0,0.85); z-index: 1034; resize: both; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #eee; box-sizing: border-box;">
+        <div id="dm-fog-rooms-header" style="background: linear-gradient(90deg, #0c2c47, #121c2d); padding: 7px 10px; cursor: move; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #0284c7; user-select: none; flex-shrink: 0; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">
+                <span style="font-size: 14px;">🚪</span>
+                <strong style="color: #bae6fd; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" data-i18n="Stanze & Porte (1 clic)">Stanze &amp; Porte (1 clic)</strong>
+                <span id="fog-rooms-header-count" style="font-size: 10px; background: rgba(56,189,248,0.22); color: #e0f2fe; border: 1px solid #38bdf8; border-radius: 10px; padding: 1px 6px; font-weight: bold; white-space: nowrap;">0/0</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+                <button id="btn-collapse-fog-rooms" type="button" style="display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 24px; height: 22px; background: rgba(255,255,255,0.08); color: #bae6fd; border: 1px solid #0284c7; border-radius: 4px; font-size: 12px; cursor: pointer;" title="Riduci a sola intestazione / Espandi">▴</button>
+                <button id="btn-close-fog-rooms" type="button" style="display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 24px; height: 22px; background: transparent; color: #bbb; border: none; border-radius: 4px; font-size: 14px; cursor: pointer;" title="Chiudi Stanze">✕</button>
+            </div>
+        </div>
+
+        <div id="dm-fog-rooms-body" style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; padding: 8px; gap: 7px;">
+            <div style="display: flex; gap: 5px; flex-shrink: 0;">
+                <button type="button" class="fog-room-draw-btn" data-fog-room-mode="rect" style="flex: 1; padding: 6px 5px; font-size: 11px; font-weight: bold; background: #1e293b; color: #e0f2fe; border: 1px solid #38bdf8; border-radius: 5px; cursor: pointer; margin: 0;" data-i18n="▭ Rettangolo">▭ Rettangolo</button>
+                <button type="button" class="fog-room-draw-btn" data-fog-room-mode="poly" style="flex: 1; padding: 6px 5px; font-size: 11px; font-weight: bold; background: #1e293b; color: #e0f2fe; border: 1px solid #38bdf8; border-radius: 5px; cursor: pointer; margin: 0;" data-i18n="⬡ Poligono">⬡ Poligono</button>
+            </div>
+
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: #93c5fd; cursor: pointer; user-select: none; flex-shrink: 0;">
+                <input type="checkbox" id="fog-rooms-show-outlines" checked style="margin: 0; cursor: pointer;">
+                <span data-i18n="👁️ Mostra contorni e porte (Solo DM)">👁️ Mostra contorni e porte (Solo DM)</span>
+            </label>
+
+            <div style="font-size: 10px; color: #94a3b8; text-align: center; flex-shrink: 0;" data-i18n="Clicca un nome per rinominare · Trascina 🚪 sulla porta">
+                Clicca un nome per rinominare · Trascina 🚪 sulla porta
+            </div>
+
+            <div id="dm-fog-rooms-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; min-height: 80px;"></div>
+
+            <div style="display: flex; gap: 5px; flex-shrink: 0; border-top: 1px solid #263147; padding-top: 6px;">
+                <button id="btn-fog-rooms-cover-all" type="button" style="flex: 1; padding: 5px 4px; font-size: 11px; font-weight: bold; background: #3b2416; color: #fde68a; border: 1px solid #d97706; border-radius: 5px; cursor: pointer; margin: 0;" data-i18n="☁️ Copri Tutte">☁️ Copri Tutte</button>
+                <button id="btn-fog-rooms-reveal-all" type="button" style="flex: 1; padding: 5px 4px; font-size: 11px; font-weight: bold; background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; border-radius: 5px; cursor: pointer; margin: 0;" data-i18n="☀️ Svela Tutte">☀️ Svela Tutte</button>
+            </div>
         </div>
     </div>
 
@@ -1227,6 +1269,81 @@
                     <option value="bottom-right">Basso Dx</option>
                 </select>
             </div>
+            <details id="dm-tv-calib-details" style="margin-left:14px; background:#181c24; border:1px solid #2e3b4e; border-radius:5px; padding:5px 7px; font-size:11px;">
+                <summary style="cursor:pointer; color:#7dd3fc; font-weight:bold; user-select:none; display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                    <span data-i18n="📐 Regia TV 1:1 (Miniature Fisiche)">📐 Regia TV 1:1 (Miniature Fisiche)</span>
+                </summary>
+                <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+                    <div id="dm-tv-calib-status" style="font-size:10.5px; color:#94a3b8; font-weight:bold;">⚪ Attivo solo in Modalità TV</div>
+                    <div style="display:flex; align-items:center; gap:4px;">
+                        <select id="dm-tv-calib-preset-select" style="flex:1; min-width:0; margin:0; padding:2px 4px; background:#111; color:#e2e8f0; border:1px solid #444; border-radius:4px; font-size:10.5px; cursor:pointer;">
+                            <option value="">-- Preset TV salvati --</option>
+                        </select>
+                        <button id="btn-tv-calib-save-preset" type="button" style="padding:2px 6px; margin:0; background:#1e3a5f; color:#7dd3fc; border:1px solid #0284c7; border-radius:4px; font-size:10.5px; cursor:pointer;" title="Salva questa calibrazione come preset TV">💾</button>
+                        <button id="btn-tv-calib-delete-preset" type="button" style="display:none; padding:2px 6px; margin:0; background:#5f1e1e; color:#fca5a5; border:1px solid #dc2626; border-radius:4px; font-size:10.5px; cursor:pointer;" title="Elimina il preset TV selezionato">🗑️</button>
+                    </div>
+                    <div>
+                        <div style="font-size:10px; color:#94a3b8; margin-bottom:3px;" data-i18n="Pollici TV rapidi:">Pollici TV rapidi:</div>
+                        <div style="display:flex; gap:3px;">
+                            <button type="button" class="dm-tv-calib-diag-btn" data-diag="32">32"</button>
+                            <button type="button" class="dm-tv-calib-diag-btn" data-diag="40">40"</button>
+                            <button type="button" class="dm-tv-calib-diag-btn active" data-diag="43">43"</button>
+                            <button type="button" class="dm-tv-calib-diag-btn" data-diag="50">50"</button>
+                            <button type="button" class="dm-tv-calib-diag-btn" data-diag="55">55"</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:10px; color:#94a3b8; margin-bottom:3px;" data-i18n="Sagoma fisica sul vetro TV:">Sagoma fisica sul vetro TV:</div>
+                        <div style="display:flex; gap:3px; margin-bottom:4px;">
+                            <button type="button" class="dm-tv-calib-guide-btn" data-guide="card" title="Carta di Credito / Tessera ISO 85,6 × 54 mm">💳 Carta</button>
+                            <button type="button" class="dm-tv-calib-guide-btn" data-guide="ruler" title="Righello reale 10 cm">📏 10 cm</button>
+                            <button type="button" class="dm-tv-calib-guide-btn" data-guide="base" title="Griglia 2×2 + basetta miniatura Ø 25 mm">♟️ 1" Base</button>
+                        </div>
+                        <label style="display:flex; align-items:center; gap:5px; cursor:pointer; color:#fde68a; font-size:10.5px;">
+                            <input type="checkbox" id="dm-tv-calib-show-guide" style="margin:0; cursor:pointer;">
+                            <span data-i18n="Mostra sagoma di verifica sulla TV">Mostra sagoma di verifica sulla TV</span>
+                        </label>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:4px;">
+                        <button id="btn-tv-calib-px-minus" type="button" style="width:22px; height:22px; padding:0; margin:0; background:#262b36; color:#fff; border:1px solid #475569; border-radius:4px; cursor:pointer; font-weight:bold;">−</button>
+                        <input type="range" id="dm-tv-calib-px-range" min="18" max="200" step="0.5" value="52" style="flex:1; margin:0; cursor:pointer;" title="Rifinitura fine pixel per pollice reale">
+                        <button id="btn-tv-calib-px-plus" type="button" style="width:22px; height:22px; padding:0; margin:0; background:#262b36; color:#fff; border:1px solid #475569; border-radius:4px; cursor:pointer; font-weight:bold;">+</button>
+                        <span id="dm-tv-calib-px-val" style="font-size:10px; color:#7dd3fc; font-family:monospace; white-space:nowrap; min-width:56px; text-align:right;">52.0 px/in</span>
+                    </div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <span style="font-size:10.5px; color:#cbd5e1;" data-i18n="1 quadretto:">1 quadretto:</span>
+                        <select id="dm-tv-calib-mm-select" style="flex:1; margin:0; padding:2px 4px; background:#111; color:#fff; border:1px solid #444; border-radius:4px; font-size:10.5px; cursor:pointer;">
+                            <option value="25.4" selected>25,4 mm (1" Standard)</option>
+                            <option value="25">25,0 mm (Basette 25mm)</option>
+                            <option value="28">28,0 mm (Heroic 28mm)</option>
+                            <option value="30">30,0 mm (Extra Largo)</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:4px;">
+                        <button id="btn-tv-calib-lock" type="button" style="flex:1.5; padding:5px 4px; margin:0; background:#2e7d32; color:#fff; border:1px solid #4caf50; border-radius:4px; font-size:10.5px; font-weight:bold; cursor:pointer;">🔓 Blocca Scala 1:1 su TV</button>
+                        <button id="btn-tv-calib-center" type="button" style="flex:1; padding:5px 4px; margin:0; background:#0277bd; color:#fff; border:1px solid #38bdf8; border-radius:4px; font-size:10.5px; font-weight:bold; cursor:pointer;" title="Centra la TV sul punto centrale attuale della tua mappa">🎯 Centra TV</button>
+                    </div>
+                    <div style="border-top:1px solid #2b3547; padding-top:5px; display:flex; flex-direction:column; gap:4px;">
+                        <label style="display:flex; align-items:center; gap:5px; cursor:pointer; color:#7dd3fc; font-size:10.5px;">
+                            <input type="checkbox" id="dm-tv-calib-show-frame" checked style="margin:0; cursor:pointer;">
+                            <span data-i18n="🟦 Riquadro Inquadratura TV (Solo DM)">🟦 Riquadro Inquadratura TV (Solo DM)</span>
+                        </label>
+                        <label style="display:flex; align-items:center; gap:5px; cursor:pointer; color:#fde68a; font-size:10.5px;">
+                            <input type="checkbox" id="dm-tv-calib-hide-pc" style="margin:0; cursor:pointer;">
+                            <span data-i18n="👻 Nascondi Token PG su TV (miniature fisiche)">👻 Nascondi Token PG su TV (miniature fisiche)</span>
+                        </label>
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:5px; margin-top:2px;">
+                            <span style="font-size:10.5px; color:#c4b5fd; white-space:nowrap;" data-i18n="🔄 Ruota mappa TV:">🔄 Ruota mappa TV:</span>
+                            <div style="display:flex; gap:3px; flex:1;">
+                                <button type="button" class="dm-tv-calib-rot-btn active" data-rot="0" title="Orientamento normale (0°)">0°</button>
+                                <button type="button" class="dm-tv-calib-rot-btn" data-rot="90" title="Ruota mappa TV di 90° (orario)">90°</button>
+                                <button type="button" class="dm-tv-calib-rot-btn" data-rot="180" title="Ruota mappa TV di 180°">180°</button>
+                                <button type="button" class="dm-tv-calib-rot-btn" data-rot="270" title="Ruota mappa TV di 270° (antiorario)">270°</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
             <label style="display:flex; align-items:center; gap:5px; cursor:pointer; color: #4caf50; font-weight: bold;">
                 <input type="checkbox" id="lock-dm-map-toggle"> 
                 <span>Blocca Movimento Mappa Master</span>
@@ -1609,12 +1726,13 @@
 
     <script src="js/dice.js?v=128"></script>
     <script src="js/audio.js?v=120"></script>
-    <script src="js/dm.js?v=220"></script>
+    <script src="js/dm.js?v=222"></script>
     <script src="js/undo_redo.js?v=1"></script>
     <script src="js/token_marks.js?v=1"></script>
     <script src="js/drag_ruler.js?v=2"></script>
     <script src="js/scene_mode.js?v=7"></script>
     <script src="js/encounter_groups.js?v=1"></script>
+    <script src="js/fog_rooms.js?v=1"></script>
     <script src="js/compendium.js?v=28"></script>
     <script src="js/pcsheet.js?v=13"></script>
     <script src="js/systems/system_manager.js?v=8"></script>
@@ -1637,6 +1755,7 @@
     <script src="js/systems/7thsea/initiative.js?v=11"></script>
     <!-- /modulo:7thsea -->
     <script src="js/progress_clocks.js?v=2"></script>
+    <script src="js/tv_calibration.js?v=3"></script>
     <script src="js/dice3d.js?v=2"></script>
     <script src="js/roll_toast.js?v=2"></script>
 <script>
@@ -1646,7 +1765,7 @@
         });
     });
 </script>
-<script src="js/lang.js?v=54"></script>
+<script src="js/lang.js?v=57"></script>
 
     
 

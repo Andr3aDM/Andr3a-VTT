@@ -797,6 +797,20 @@ network.onMessage((data, peerId) => {
         return;
     }
 
+    if (data.type === 'TV_CALIBRATION_SYNC') {
+        if (window.vttTvCalibration && typeof window.vttTvCalibration.applyRemoteState === 'function') {
+            window.vttTvCalibration.applyRemoteState(data.payload);
+        }
+        return;
+    }
+
+    if (data.type === 'TV_CENTER_AT') {
+        if (window.vttTvCalibration && typeof window.vttTvCalibration.applyRemoteCenter === 'function') {
+            window.vttTvCalibration.applyRemoteCenter(data.payload);
+        }
+        return;
+    }
+
     if (data.type === 'DIAG_SET') {
         if (network.mode === 'client' && window.vttDiag) window.vttDiag.enable(!!(data.payload && data.payload.on));
         return;
@@ -945,10 +959,14 @@ network.onMessage((data, peerId) => {
         wasViewSyncActive = true;
         const p = data.payload;
         if (p && p.scale > 0 && engine.container) {
-            engine.scale = p.scale;
-            engine.offsetX = engine.container.clientWidth / 2 - p.centerX * engine.scale;
-            engine.offsetY = engine.container.clientHeight / 2 - p.centerY * engine.scale;
-            engine.renderViewport();
+            if (window.vttTvCalibration && window.vttTvCalibration.isScaleLocked()) {
+                window.vttTvCalibration.enforceScale({ centerX: p.centerX, centerY: p.centerY });
+            } else {
+                engine.scale = p.scale;
+                engine.offsetX = engine.container.clientWidth / 2 - p.centerX * engine.scale;
+                engine.offsetY = engine.container.clientHeight / 2 - p.centerY * engine.scale;
+                engine.renderViewport();
+            }
         }
     } else if (data.type === 'GRID_MOVE_LIVE') {
         if (!engine.grid) engine.grid = {};
@@ -1375,6 +1393,7 @@ network.onMessage((data, peerId) => {
 
         // --- Toolbar Visibility (Modalità TV Master) ---
         if (typeof state.hideToolbar !== 'undefined') {
+            const prevTvHidden = isToolbarHiddenByDm;
             isToolbarHiddenByDm = !!state.hideToolbar;
             window._vttTvHiddenByDm = isToolbarHiddenByDm;
             if (isToolbarHiddenByDm) {
@@ -1382,6 +1401,9 @@ network.onMessage((data, peerId) => {
                 if (btnToggleToolbar) btnToggleToolbar.style.display = 'none';
             } else {
                 if (btnToggleToolbar) btnToggleToolbar.style.display = 'flex';
+            }
+            if (prevTvHidden !== isToolbarHiddenByDm && window.vttTvCalibration && typeof window.vttTvCalibration.onTvContextChanged === 'function') {
+                window.vttTvCalibration.onTvContextChanged();
             }
         }
         
@@ -1397,12 +1419,21 @@ network.onMessage((data, peerId) => {
 
         if (state.viewSync) {
             wasViewSyncActive = true;
-            engine.scale = state.viewSync.scale;
-            engine.offsetX = engine.container.clientWidth / 2 - state.viewSync.centerX * engine.scale;
-            engine.offsetY = engine.container.clientHeight / 2 - state.viewSync.centerY * engine.scale;
+            if (window.vttTvCalibration && window.vttTvCalibration.isScaleLocked()) {
+                window.vttTvCalibration.enforceScale({ centerX: state.viewSync.centerX, centerY: state.viewSync.centerY });
+            } else {
+                engine.scale = state.viewSync.scale;
+                engine.offsetX = engine.container.clientWidth / 2 - state.viewSync.centerX * engine.scale;
+                engine.offsetY = engine.container.clientHeight / 2 - state.viewSync.centerY * engine.scale;
+            }
         } else if (wasViewSyncActive) {
             wasViewSyncActive = false;
             engine.fitToScreen();
+        } else if (window.vttTvCalibration && window.vttTvCalibration.isScaleLocked()) {
+            const targetSc = window.vttTvCalibration.getTargetScale();
+            if (Math.abs((engine.scale || 1) - targetSc) > 0.0005) {
+                window.vttTvCalibration.enforceScale();
+            }
         }
         // -----------------------
 
@@ -1548,6 +1579,9 @@ network.onMessage((data, peerId) => {
             }
         } else {
             engine.tokens = finalTokens;
+        }
+        if (window.vttTvCalibration && typeof window.vttTvCalibration.filterTokensVisibility === 'function') {
+            window.vttTvCalibration.filterTokensVisibility(engine.tokens);
         }
         updatePlayerRoleAndUI();
         engine.renderAll();
@@ -1800,16 +1834,23 @@ function getPlayerUiRect() {
 
 function getEventPos(e) {
     const rect = getPlayerUiRect();
+    let clientX = null, clientY = null;
     if (e && e.touches && e.touches.length > 0) {
-        return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+        clientX = e.touches[0].clientX;
+        clientY = e.touches[0].clientY;
+    } else if (e && e.changedTouches && e.changedTouches.length > 0) {
+        clientX = e.changedTouches[0].clientX;
+        clientY = e.changedTouches[0].clientY;
+    } else if (e && e.clientX !== undefined) {
+        clientX = e.clientX;
+        clientY = e.clientY;
+    } else {
+        return { x: typeof startMouseX !== 'undefined' ? startMouseX : 0, y: typeof startMouseY !== 'undefined' ? startMouseY : 0 };
     }
-    if (e && e.changedTouches && e.changedTouches.length > 0) {
-        return { x: e.changedTouches[0].clientX - rect.left, y: e.changedTouches[0].clientY - rect.top };
+    if (window.vttTvCalibration && typeof window.vttTvCalibration.mapScreenPoint === 'function' && window.vttTvCalibration.getRotationDeg && window.vttTvCalibration.getRotationDeg() !== 0) {
+        return window.vttTvCalibration.mapScreenPoint(clientX, clientY, rect);
     }
-    if (e && e.clientX !== undefined) {
-        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    }
-    return { x: typeof startMouseX !== 'undefined' ? startMouseX : 0, y: typeof startMouseY !== 'undefined' ? startMouseY : 0 };
+    return { x: clientX - rect.left, y: clientY - rect.top };
 }
 
 let pIsPinching = false;
@@ -2166,6 +2207,9 @@ function pHandleMove(e) {
         const curMidY = (t0.clientY + t1.clientY) / 2 - rect.top;
 
         if (pPinchStartDist > 5 && pPinchStartWorldPos) {
+            if (window.vttTvCalibration && window.vttTvCalibration.isScaleLocked()) {
+                return;
+            }
             const factor = curDist / pPinchStartDist;
             let newScale = pPinchStartScale * factor;
             newScale = Math.max(0.1, Math.min(newScale, 10));
@@ -2310,6 +2354,9 @@ function pHandleEnd(e) {
     }
     if (isPanning) {
         isPanning = false;
+        if (window.vttTvCalibration && typeof window.vttTvCalibration.onLocalPan === 'function') {
+            window.vttTvCalibration.onLocalPan();
+        }
         return;
     }
     if (!isDragging) return;
@@ -2513,6 +2560,10 @@ uiLayer.addEventListener('contextmenu', e => e.preventDefault());
 
 uiLayer.addEventListener('wheel', (e) => {
     if (isMapLocked) return;
+    if (window.vttTvCalibration && window.vttTvCalibration.isScaleLocked()) {
+        e.preventDefault();
+        return;
+    }
     e.preventDefault();
     const pos = getEventPos(e);
     const worldPosBefore = engine.screenToWorld(pos.x, pos.y);

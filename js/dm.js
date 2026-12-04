@@ -651,7 +651,14 @@ network.onMessage((data, peerId) => {
             if (window.vttProgressClocks && typeof window.vttProgressClocks.syncToPeer === 'function') {
                 window.vttProgressClocks.syncToPeer(peerId);
             }
+            if (window.vttTvCalibration && typeof window.vttTvCalibration.syncToPeer === 'function') {
+                window.vttTvCalibration.syncToPeer(peerId);
+            }
         }, 150);
+    } else if (data.type === 'TV_VIEWPORT_INFO') {
+        if (window.vttTvCalibration && typeof window.vttTvCalibration.handleViewportInfo === 'function') {
+            window.vttTvCalibration.handleViewportInfo(data.payload);
+        }
     } else if (data.type === 'DIAG_REPORT_PART') {
         receiveDiagPart(data.payload, peerId);
     } else if (data.type === 'REQUEST_TOKEN_IMAGE') {
@@ -2522,6 +2529,7 @@ function getEngineMapState() {
         tokens: engine.tokens.map(t => ({...t, imageObj: null})),
         secretTokens: (typeof getSerializedMapSecretTokens === 'function') ? getSerializedMapSecretTokens() : [],
         encounterGroups: (window.vttEncounterGroups && typeof window.vttEncounterGroups.serializeForMap === 'function') ? window.vttEncounterGroups.serializeForMap() : [],
+        fogRooms: (window.vttFogRooms && typeof window.vttFogRooms.serializeForMap === 'function') ? window.vttFogRooms.serializeForMap() : [],
         progressClocks: (window.vttProgressClocks && typeof window.vttProgressClocks.serializeForMap === 'function') ? window.vttProgressClocks.serializeForMap() : [],
         sceneMode: (window.vttSceneMode && typeof window.vttSceneMode.serializeForMap === 'function') ? window.vttSceneMode.serializeForMap() : null,
         shapes: engine.shapes,
@@ -2788,6 +2796,9 @@ document.getElementById('btn-load-map').addEventListener('click', async () => {
                 }
                 if (window.vttEncounterGroups && typeof window.vttEncounterGroups.loadFromMap === 'function') {
                     window.vttEncounterGroups.loadFromMap(state.encounterGroups);
+                }
+                if (window.vttFogRooms && typeof window.vttFogRooms.loadFromMap === 'function') {
+                    window.vttFogRooms.loadFromMap(state.fogRooms);
                 }
                 if (window.vttProgressClocks && typeof window.vttProgressClocks.loadFromMap === 'function') {
                     window.vttProgressClocks.loadFromMap(state.progressClocks);
@@ -7612,6 +7623,9 @@ function resetSecretAreaState(clearCampaignToo = false) {
     }
     if (window.vttProgressClocks && typeof window.vttProgressClocks.resetState === 'function') {
         window.vttProgressClocks.resetState(clearCampaignToo);
+    }
+    if (window.vttFogRooms && typeof window.vttFogRooms.resetForMap === 'function') {
+        window.vttFogRooms.resetForMap();
     }
     renderSecretAreaUI();
 }
