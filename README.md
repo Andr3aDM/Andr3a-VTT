@@ -124,6 +124,12 @@ Dalla schermata di accesso dello schermo giocatori è disponibile anche **Usa Sc
 
 **Spettatori:** un giocatore che non controlla nessun token entra come spettatore: vede la partita ma non ha la barra degli strumenti né il pannello dadi.
 
+### 3.3 Discord Activity (opzionale — dentro un canale vocale Discord)
+
+Andr3a VTT può essere avviato opzionalmente come **Discord Activity** direttamente dentro un canale vocale Discord (`discord.html` + adattatore `js/discord_transport.js`), lasciando **invariata al 100%** la versione Web (TV orizzontale, tablet, offline, PeerJS):
+- All'avvio nel canale vocale mostra automaticamente nome/avatar Discord e lo stato della stanza con due pulsanti: **🛡️ Entra come Master** e **⚔️ Entra come Giocatore** (nessun codice stanza da digitare, scelta PG automatica dalla campagna attiva).
+- Il traffico dentro Discord usa un micro-server WebSocket gratuito (Cloudflare Workers) collegato tramite *URL Mapping* `/discord-api`; la configurazione completa passo-passo è in `docs/GUIDA_DISCORD_SETUP.md`.
+
 ---
 
 ## 4. Campagne, sistemi di gioco e mappe salvate
@@ -829,6 +835,12 @@ The player login screen also offers **Usa Schermo Locale (Offline)**: it opens a
 **Network drops:** the connection is direct between devices; when the network does not allow it (for example some mobile networks) it automatically falls back to a public relay server. If the connection drops, the player screen shows a notice and the program retries on its own for about two minutes, with growing waits, keeping name, tokens and session; **Retry now** brings the attempt forward, and when the phone returns to the foreground or the network comes back the attempt starts at once. A hiccup of a few seconds disconnects nobody. If the same character joins from another window or device, the old one is notified and stops.
 
 **Spectators:** a player who controls no token joins as a spectator: they see the game but have no toolbar and no dice panel.
+
+### 3.3 Discord Activity (optional — inside a Discord voice channel)
+
+Andr3a VTT can optionally run as a **Discord Activity** directly inside a Discord voice channel (`discord.html` + `js/discord_transport.js`), keeping the classic Web version (horizontal TV, tablet, offline, PeerJS) **100% unchanged**:
+- When launched in a voice channel it automatically reads each participant's Discord name/avatar and room status, offering **🛡️ Enter as GM** and **⚔️ Enter as Player** (no room code to type, automatic PC selector from the active campaign).
+- Inside Discord, traffic runs over a lightweight free WebSocket relay (Cloudflare Workers) mapped under `/discord-api`; full step-by-step setup instructions are in `docs/GUIDA_DISCORD_SETUP.md`.
 
 ---
 
