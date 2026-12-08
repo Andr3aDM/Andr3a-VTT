@@ -1,8 +1,9 @@
 // js/roll_toast.js
 // Core (DM + Player + TV): Toast eleganti a scomparsa automatica per TUTTI i tiri di dado (5e, 7th Sea, NCS)
 // - Lo storico completo resta SEMPRE nella finestra Chat (#chat-log)
-// - Se la Chat è CHIUSA (o sempre in Modalità TV): mostra il Toast a scomparsa (5,5s) senza aprire la Chat
-// - Se la Chat è già APERTA: scrive normalmente in Chat senza mostrare toast ridondanti
+// - Badge unico SEMPRE visibile (sia a Chat chiusa sia a Chat aperta, + Modalità TV) nello stile scelto;
+//   scompare solo se impostato su "Off" / "Silenzioso". Se la Chat era chiusa, resta chiusa senza aprirsi.
+// - Cambio stile/posizione mostra un'anteprima istantanea (2,8 s).
 // - 3 stili grafici selezionabili per singolo dispositivo (dalla barra in cima alla Chat, + controllo TV dal Master):
 //     1) Stendardo & Sigilli (default DM/Giocatori)
 //     2) Emblema Epico TV (default Modalità TV, leggibile da 3-4 m)
@@ -128,7 +129,7 @@
     function parseRollPayload(raw) {
         if (!raw || typeof raw !== 'object') return null;
 
-        const sender = String(raw.sender || raw.player || raw.charName || raw.creatureName || tr('Giocatore'));
+        const baseSender = String(raw.sender || raw.player || raw.charName || raw.creatureName || tr('Giocatore'));
         const isSecret = !!raw.isSecret;
 
         // 1) Non Cedere al Sonno (NCS)
@@ -141,7 +142,8 @@
             return {
                 id: raw.id || null,
                 kind: 'ncs',
-                sender,
+                sender: baseSender,
+                reason: '',
                 isSecret,
                 formula: raw.formula || 'Non Cedere al Sonno',
                 total: String(raw.result || `${nr.playerGrade || 0}-${nr.gmGrade || 0}`),
@@ -182,7 +184,8 @@
             return {
                 id: raw.id || null,
                 kind,
-                sender,
+                sender: baseSender,
+                reason: '',
                 isSecret,
                 formula: formulaTxt,
                 raises,
@@ -193,12 +196,32 @@
             };
         }
 
+        // Estrazione PG/creatura + motivo tiro (es. "Kaelen [TS Forza]", "Orso Gufo [Artigli - TxC] (🔒 Segreto DM)")
+        const rawPlayer = String(raw.player || '').replace(/\s*\(🔒\s*Segreto DM\)\s*/gi, '').trim();
+        let playerActor = rawPlayer;
+        let reason = String(raw.reason || raw.label || raw.rollLabel || '').trim();
+        const bracketMatch = rawPlayer.match(/^(.*?)\s*\[([^\]]+)\]\s*$/);
+        if (bracketMatch) {
+            playerActor = bracketMatch[1].trim();
+            if (!reason) reason = bracketMatch[2].trim();
+        } else if (
+            !reason && !raw.charName && !raw.creatureName && rawPlayer && raw.sender &&
+            rawPlayer !== String(raw.sender).trim() && !raw.tokenId &&
+            (Object.prototype.hasOwnProperty.call(raw, 'creatureName') || !/^(master|dm|giocatore|player)$/i.test(rawPlayer))
+        ) {
+            // Caso Statblock Mostro non assegnato: player contiene l'etichetta tiro (es. "Morso - TxC") e sender contiene "DM"
+            playerActor = '';
+            reason = rawPlayer;
+        }
+        const sender = String(raw.charName || raw.creatureName || playerActor || raw.sender || tr('Giocatore')).trim();
+
         // 3) 7th Sea Vantaggi / Manovre / Società Segrete (o altri customHtml)
         if (raw.customHtml) {
             return {
                 id: raw.id || null,
                 kind: 'custom',
-                sender,
+                sender: raw.player ? sender : baseSender,
+                reason,
                 isSecret,
                 formula: String(raw.formula || ''),
                 total: String(raw.result || '★'),
@@ -262,6 +285,7 @@
             id: raw.id || null,
             kind,
             sender,
+            reason,
             isSecret,
             formula: formulaLine || tr('Tiro dadi'),
             total: totalDisplay || '0',
@@ -381,6 +405,10 @@
 .vtt-rt-body { flex: 1; min-width: 0; }
 .vtt-rt-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .vtt-rt-sender { font-size: 13px; font-weight: 800; color: #fff; }
+.vtt-rt-reason { color: #7dd3fc; font-weight: 700; }
+.tone-crit .vtt-rt-reason { color: #fde68a; }
+.tone-fumble .vtt-rt-reason { color: #fca5a5; }
+.tone-secret .vtt-rt-reason { color: #e9d5ff; }
 .vtt-rt-pill { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
 .vtt-rt-pill.p-crit { background: #facc15; color: #1a1200; }
 .vtt-rt-pill.p-fumble { background: #ef4444; color: #fff; }
@@ -479,13 +507,16 @@
         const parsed = parseRollPayload(payload);
         if (!parsed) return false;
         const forceShow = !!(opts && opts.force);
+        const isPreview = !!(opts && opts.isPreview);
         const styleId = (opts && opts.style) || getStyle();
         if (!forceShow && (styleId === 'off' || styleId === 'silent')) return false;
-        if (!forceShow && !isTvMode() && isChatPanelOpen()) return false;
         if (!forceShow && parsed.id && !markShown(parsed.id)) return false;
 
         const stack = ensureStack();
         updateStackPositionClass();
+        if (isPreview) {
+            stack.querySelectorAll('.vtt-rt-preview').forEach(el => el.remove());
+        }
         while (stack.children.length >= MAX_STACK) {
             stack.removeChild(stack.firstChild);
         }
@@ -516,7 +547,10 @@
         card.className = `vtt-rt-card vtt-rt-s${stNum} ${tone}` + (isFumble ? ' fumble-anim' : '');
         card.dataset.toastKind = parsed.kind;
         card.dataset.toastStyle = stNum;
+        if (parsed.reason) card.dataset.toastReason = parsed.reason;
         card.title = tr('Clicca per chiudere subito');
+
+        const reasonHtml = parsed.reason ? ` <span class="vtt-rt-reason">· ${esc(parsed.reason)}</span>` : '';
 
         if (stNum === '1') {
             const bigVal = isS7 ? String(parsed.raises) : parsed.total;
@@ -529,7 +563,7 @@
                 </div>
                 <div class="vtt-rt-body">
                     <div class="vtt-rt-top">
-                        <span class="vtt-rt-sender">${esc(parsed.sender)}</span>
+                        <span class="vtt-rt-sender">${esc(parsed.sender)}${reasonHtml}</span>
                         ${parsed.badge ? `<span class="vtt-rt-pill ${pillCls}">${esc(parsed.badge)}</span>` : ''}
                     </div>
                     <div class="vtt-rt-formula">${esc(parsed.formula)}</div>
@@ -544,7 +578,7 @@
                 : `<span style="color:${parsed.kind === '5e_crit' ? '#fde047' : (isFumble ? '#f87171' : '#fff')};">${parsed.kind === '5e_crit' ? '✨ ' : ''}${isFumble ? '💀 ' : ''}${esc(parsed.total)}</span>`;
             card.innerHTML = `
                 ${isShiny ? '<div class="vtt-rt-shimmer"></div>' : ''}
-                <div class="vtt-rt-s2-head">${esc(parsed.sender)}${parsed.formula ? ' · ' + esc(parsed.formula) : ''}</div>
+                <div class="vtt-rt-s2-head">${esc(parsed.sender)}${reasonHtml}${parsed.formula ? ' · ' + esc(parsed.formula) : ''}</div>
                 <div class="vtt-rt-s2-big">${bigHtml}</div>
                 ${parsed.badge ? `<div style="margin-top:4px;"><span class="vtt-rt-pill ${pillCls}">${esc(parsed.badge)}</span></div>` : ''}
                 ${isS7 && parsed.raises > 0 ? `<div style="display:flex; justify-content:center;">${buildStarsHtml(parsed.raises)}</div>` : ''}
@@ -561,13 +595,20 @@
                 <div class="vtt-rt-s3-badge">${esc(badgeVal)}</div>
                 <div class="vtt-rt-body">
                     <div class="vtt-rt-top">
-                        <span class="vtt-rt-sender" style="font-size:12px;">${esc(parsed.sender)}</span>
+                        <span class="vtt-rt-sender" style="font-size:12px;">${esc(parsed.sender)}${reasonHtml}</span>
                         ${parsed.badge ? `<span class="vtt-rt-pill ${pillCls}">${esc(parsed.badge)}</span>` : ''}
                     </div>
                     <div class="vtt-rt-formula" style="font-size:10.5px;">${esc(parsed.formula)}${subLine ? ' · ' + esc(subLine) : ''}</div>
                 </div>
                 <div class="vtt-rt-timer"><div class="vtt-rt-timer-fill" style="background:${timerCol};"></div></div>
             `;
+        }
+
+        const dismissMs = (opts && Number(opts.durationMs) > 0) ? Number(opts.durationMs) : AUTO_DISMISS_MS;
+        if (isPreview) {
+            card.classList.add('vtt-rt-preview');
+            const tf = card.querySelector('.vtt-rt-timer-fill');
+            if (tf) tf.style.animationDuration = (dismissMs / 1000).toFixed(2) + 's';
         }
 
         let timerId = null;
@@ -580,7 +621,7 @@
         card.addEventListener('click', dismiss);
         card.addEventListener('mouseenter', () => clearTimeout(timerId));
         card.addEventListener('mouseleave', () => { timerId = setTimeout(dismiss, 2200); });
-        timerId = setTimeout(dismiss, AUTO_DISMISS_MS);
+        timerId = setTimeout(dismiss, dismissMs);
 
         stack.appendChild(card);
         return true;
@@ -612,19 +653,22 @@
                 const res = origAppend.apply(this, arguments);
 
                 if (!alreadyLogged && playerOrData && typeof playerOrData === 'object') {
-                    const useToast = isTvMode() || (getStyle() !== 'off' && !wasOpen);
-                    if (useToast) {
+                    const stNow = getStyle();
+                    const styleActive = stNow !== 'off' && stNow !== 'silent';
+                    if (isTvMode() || styleActive) {
                         showToast(playerOrData);
-                        // Se il chiamante (es. dice.js / pcsheet.js / compendium.js) apre subito #chat-panel nella riga successiva,
-                        // richiudilo nel microtask PRIMA del paint: 0 sfarfallii e 0 file protetti modificati!
-                        pendingSuppressClose = true;
-                        const tok = suppressCloseToken;
-                        Promise.resolve().then(() => {
-                            pendingSuppressClose = false;
-                            if (tok !== suppressCloseToken) return;
-                            const cp = document.getElementById('chat-panel');
-                            if (cp && (isTvMode() || !wasOpen)) cp.style.display = 'none';
-                        });
+                        // Se la Chat era CHIUSA (o siamo in Modalità TV), mantienila chiusa senza aprirla
+                        // (se era già aperta volontariamente resta aperta!)
+                        if (isTvMode() || !wasOpen) {
+                            pendingSuppressClose = true;
+                            const tok = suppressCloseToken;
+                            Promise.resolve().then(() => {
+                                pendingSuppressClose = false;
+                                if (tok !== suppressCloseToken) return;
+                                const cp = document.getElementById('chat-panel');
+                                if (cp && (isTvMode() || !wasOpen)) cp.style.display = 'none';
+                            });
+                        }
                     }
                 }
                 return res;
@@ -640,7 +684,8 @@
                 const wrappedS7 = function (heroName, result, colorHex, rollId) {
                     const res = origS7.apply(this, arguments);
                     try {
-                        if (result && (isTvMode() || (getStyle() !== 'off' && !isChatPanelOpen()))) {
+                        const stNow = getStyle();
+                        if (result && (isTvMode() || (stNow !== 'off' && stNow !== 'silent'))) {
                             showToast({
                                 id: rollId || ('s7loc_' + Date.now()),
                                 sender: heroName || tr('Eroe'),
@@ -682,16 +727,38 @@
         }
     }
 
+    function showStylePreview(stVal) {
+        if (!['1', '2', '3'].includes(stVal)) {
+            if (stackEl) stackEl.innerHTML = '';
+            return;
+        }
+        showToast({
+            charName: tr('Anteprima'),
+            player: `${tr('Anteprima')} [${tr('TS Forza')}]`,
+            expression: '1d20',
+            bonus: 5,
+            mode: 'total',
+            rolls: [{ dice: 20, raw: 14, total: 19 }],
+            result: 19
+        }, { force: true, style: stVal, isPreview: true, durationMs: 2800 });
+    }
+
     function bindControlsUI() {
         const selStyle = document.getElementById('chat-toast-style-select');
         if (selStyle && !selStyle._vttRtBound) {
             selStyle._vttRtBound = true;
-            selStyle.addEventListener('change', () => setStyle(selStyle.value));
+            selStyle.addEventListener('change', () => {
+                const chosen = setStyle(selStyle.value);
+                showStylePreview(chosen);
+            });
         }
         const selPos = document.getElementById('chat-toast-pos-select');
         if (selPos && !selPos._vttRtBound) {
             selPos._vttRtBound = true;
-            selPos.addEventListener('change', () => setPosition(selPos.value));
+            selPos.addEventListener('change', () => {
+                setPosition(selPos.value);
+                showStylePreview(getStyle());
+            });
         }
         const tvStyleSel = document.getElementById('dm-tv-toast-style');
         if (tvStyleSel && !tvStyleSel._vttRtBound) {

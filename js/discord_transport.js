@@ -416,8 +416,256 @@
         }
     };
 
+    // ==================== BRIDGE CSP-SAFE PER HANDLER INLINE (7TH SEA / INIZIATIVA DENTRO DISCORD) ====================
+    // Discord (*.discordsays.com) applica una CSP che può bloccare gli attributi inline onclick/onchange/oninput/onmouseenter/onmouseleave
+    // (usati intensivamente dalla Scheda Eroe 7th Sea e dal Tracker Iniziativa).
+    // Questo bridge (attivo SOLO dentro Discord, zero eval, zero new Function, zero modifiche ai file protetti):
+    // 1. Sposta gli attributi on* su data-vtt-dc-on* e rimuove l'attributo nativo (evita doppie esecuzioni e warning CSP);
+    // 2. Esegue in modo sicuro chiamate di funzione su window (es. rollRisk(), toggleLock(), switchTab('details'), updateParticipantHPMath(0, this.value); this.value='').
+    const INLINE_EVENTS = ['click', 'change', 'input', 'mouseenter', 'mouseleave'];
+
+    function splitOutsideQuotes(str, sep) {
+        const parts = [];
+        let cur = '';
+        let quote = null;
+        let depth = 0;
+        for (let i = 0; i < str.length; i++) {
+            const ch = str[i];
+            if (quote) {
+                cur += ch;
+                if (ch === '\\' && i + 1 < str.length) {
+                    cur += str[++i];
+                } else if (ch === quote) {
+                    quote = null;
+                }
+                continue;
+            }
+            if (ch === "'" || ch === '"') {
+                quote = ch;
+                cur += ch;
+                continue;
+            }
+            if (ch === '(') depth++;
+            else if (ch === ')' && depth > 0) depth--;
+
+            if (depth === 0 && str.slice(i, i + sep.length) === sep) {
+                parts.push(cur);
+                cur = '';
+                i += sep.length - 1;
+                continue;
+            }
+            cur += ch;
+        }
+        if (cur.trim() !== '' || parts.length > 0) parts.push(cur);
+        return parts;
+    }
+
+    function evalSimpleArg(rawTok, el, ev) {
+        const tok = String(rawTok || '').trim();
+        if (!tok) return undefined;
+        if ((tok.startsWith("'") && tok.endsWith("'")) || (tok.startsWith('"') && tok.endsWith('"'))) {
+            const inner = tok.slice(1, -1);
+            return inner.replace(/\\(['"\\nrt])/g, (_, c) => {
+                if (c === 'n') return '\n';
+                if (c === 'r') return '\r';
+                if (c === 't') return '\t';
+                return c;
+            });
+        }
+        if (tok === 'true') return true;
+        if (tok === 'false') return false;
+        if (tok === 'null') return null;
+        if (tok === 'undefined') return undefined;
+        if (tok === 'event') return ev;
+        if (tok === 'this') return el;
+        if (tok === 'this.value') return el ? el.value : '';
+        if (tok === 'this.checked') return el ? !!el.checked : false;
+        if (/^-?\d+(?:\.\d+)?$/.test(tok)) return Number(tok);
+        return tok;
+    }
+
+    function resolveWindowPath(pathStr) {
+        const clean = String(pathStr || '').trim().replace(/^window\./, '');
+        if (!clean) return { parent: window, value: undefined };
+        const segs = clean.split('.');
+        let parent = window;
+        let cur = window;
+        for (let i = 0; i < segs.length; i++) {
+            if (cur == null) return { parent: null, value: undefined };
+            parent = cur;
+            cur = cur[segs[i]];
+        }
+        return { parent, value: cur };
+    }
+
+    function executeSingleStatement(stmt, el, ev, stopState) {
+        const s = String(stmt || '').trim();
+        if (!s) return;
+
+        if (/^event\.stopPropagation\s*\(\s*\)$/.test(s)) {
+            if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+            if (stopState) stopState.stopped = true;
+            return;
+        }
+
+        const assignMatch = s.match(/^this\.([A-Za-z_$][\w$]*)\s*=\s*([\s\S]+)$/);
+        if (assignMatch && el) {
+            el[assignMatch[1]] = evalSimpleArg(assignMatch[2], el, ev);
+            return;
+        }
+
+        // Gestisce eventuali guardie && (es. window.seventhSeaCompendium && window.seventhSeaCompendium.openCustomEditor('...'))
+        const andParts = splitOutsideQuotes(s, '&&').map(p => p.trim()).filter(Boolean);
+        if (andParts.length > 1) {
+            for (let i = 0; i < andParts.length - 1; i++) {
+                const { value } = resolveWindowPath(andParts[i]);
+                if (!value) return;
+            }
+            executeSingleStatement(andParts[andParts.length - 1], el, ev, stopState);
+            return;
+        }
+
+        const callMatch = s.match(/^([A-Za-z_$][\w$.]*)\s*\(([\s\S]*)\)$/);
+        if (!callMatch) return;
+        const { parent, value: fn } = resolveWindowPath(callMatch[1]);
+        if (typeof fn !== 'function') return;
+
+        const argsRaw = callMatch[2].trim();
+        const args = argsRaw
+            ? splitOutsideQuotes(argsRaw, ',').map(tok => evalSimpleArg(tok, el, ev))
+            : [];
+        fn.apply(parent || window, args);
+    }
+
+    function runInlineExpr(expr, el, ev, stopState) {
+        if (!expr) return;
+        const stmts = splitOutsideQuotes(String(expr), ';');
+        for (let i = 0; i < stmts.length; i++) {
+            try {
+                executeSingleStatement(stmts[i], el, ev, stopState);
+            } catch (err) {
+                console.warn('[DiscordTransport CSP Bridge] Errore esecuzione handler:', stmts[i], err);
+            }
+        }
+    }
+
+    function bindMouseEventsIfNeeded(el) {
+        if (!el || el.nodeType !== 1) return;
+        for (let i = 0; i < 2; i++) {
+            const evName = i === 0 ? 'mouseenter' : 'mouseleave';
+            const dataAttr = 'data-vtt-dc-on' + evName;
+            if (el.hasAttribute(dataAttr) && !el['_vttDcBound_' + evName]) {
+                el['_vttDcBound_' + evName] = true;
+                el.addEventListener(evName, (ev) => {
+                    runInlineExpr(el.getAttribute(dataAttr), el, ev, null);
+                });
+            }
+        }
+    }
+
+    function migrateInlineElement(el) {
+        if (!el || el.nodeType !== 1) return;
+        for (let i = 0; i < INLINE_EVENTS.length; i++) {
+            const evName = INLINE_EVENTS[i];
+            const attr = 'on' + evName;
+            if (!el.hasAttribute(attr)) continue;
+            const expr = el.getAttribute(attr);
+            const dataAttr = 'data-vtt-dc-on' + evName;
+            el.setAttribute(dataAttr, expr);
+            el.removeAttribute(attr);
+        }
+        bindMouseEventsIfNeeded(el);
+    }
+
+    function migrateInlineSubtree(root) {
+        if (!root || root.nodeType !== 1) return;
+        migrateInlineElement(root);
+        const sel = INLINE_EVENTS.map(e => '[on' + e + ']').join(',') + ',[data-vtt-dc-onmouseenter],[data-vtt-dc-onmouseleave]';
+        const list = root.querySelectorAll(sel);
+        for (let i = 0; i < list.length; i++) {
+            migrateInlineElement(list[i]);
+        }
+    }
+
+    function rewriteInlineHtmlForCsp(html) {
+        if (typeof html !== 'string' || !/\bon(?:click|change|input|mouseenter|mouseleave)\s*=/i.test(html)) {
+            return html;
+        }
+        return html.replace(/([\s<])on(click|change|input|mouseenter|mouseleave)(\s*=\s*["'])/gi, (_, pre, ev, eq) => {
+            return pre + 'data-vtt-dc-on' + ev.toLowerCase() + eq;
+        });
+    }
+
+    let cspBridgeInstalled = false;
+    function installDiscordCspInlineBridge() {
+        if (cspBridgeInstalled || typeof document === 'undefined') return;
+        cspBridgeInstalled = true;
+
+        // Pre-riscrittura su innerHTML (solo dentro Discord): evita anche gli avvisi CSP in console
+        try {
+            const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+            if (desc && typeof desc.set === 'function' && typeof desc.get === 'function') {
+                Object.defineProperty(Element.prototype, 'innerHTML', {
+                    configurable: true,
+                    enumerable: desc.enumerable,
+                    get: desc.get,
+                    set: function (val) {
+                        desc.set.call(this, rewriteInlineHtmlForCsp(val));
+                    }
+                });
+            }
+        } catch (e) {}
+
+        migrateInlineSubtree(document.documentElement);
+
+        ['click', 'change', 'input'].forEach((evName) => {
+            const dataAttr = 'data-vtt-dc-on' + evName;
+            const rawAttr = 'on' + evName;
+            document.addEventListener(evName, (ev) => {
+                const stopState = { stopped: false };
+                let cur = ev.target;
+                while (cur && cur.nodeType === 1) {
+                    if (cur.hasAttribute(rawAttr)) migrateInlineElement(cur);
+                    if (cur.hasAttribute(dataAttr)) {
+                        if (!cur.disabled) {
+                            runInlineExpr(cur.getAttribute(dataAttr), cur, ev, stopState);
+                        }
+                        if (stopState.stopped) break;
+                    }
+                    cur = cur.parentElement;
+                }
+            });
+        });
+
+        if (typeof MutationObserver === 'function' && document.documentElement) {
+            const mo = new MutationObserver((mutations) => {
+                for (let i = 0; i < mutations.length; i++) {
+                    const m = mutations[i];
+                    if (m.type === 'attributes') {
+                        migrateInlineElement(m.target);
+                    } else if (m.type === 'childList' && m.addedNodes) {
+                        for (let j = 0; j < m.addedNodes.length; j++) {
+                            const n = m.addedNodes[j];
+                            if (n && n.nodeType === 1) migrateInlineSubtree(n);
+                        }
+                    }
+                }
+            });
+            mo.observe(document.documentElement, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: INLINE_EVENTS.map(e => 'on' + e)
+            });
+        }
+    }
+
+    // Attiva subito il bridge CSP (prima ancora che gli script dei moduli come 7thsea/sheet.js creino DOM)
+    installDiscordCspInlineBridge();
+
     // ==================== ADATTAMENTO UX LEGGERO DENTRO DISCORD ====================
     document.addEventListener('DOMContentLoaded', () => {
+        installDiscordCspInlineBridge();
         const isDmPage = !!document.getElementById('dm-floating-tools');
 
         if (isDmPage) {
