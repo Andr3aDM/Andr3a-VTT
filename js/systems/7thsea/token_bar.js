@@ -591,18 +591,104 @@
         return true;
     }
 
+    // Isolamento risultati Rischio tra schede 7th Sea diverse (PG, PNG, Eroi, Antagonisti/Sgherri):
+    // passando da un personaggio a un altro, azzera i dadi del tiro precedente così non appaiono
+    // sulla scheda di chi non ha ancora tirato (riaprendo lo stesso personaggio li mantiene).
+    function installSeventhSeaSheetRollIsolation() {
+        if (typeof window === 'undefined') return;
+
+        let lastHeroSheetKey = null;
+        const mgr = window.seventhSeaSheetManager;
+        if (mgr && typeof mgr.open === 'function' && !mgr.open._vttS7RollIsoWrapped) {
+            const origOpen = mgr.open.bind(mgr);
+            const wrappedOpen = function (token = null) {
+                const eng = (typeof engine !== 'undefined' && engine) ? engine : window.engine;
+                const target = token || (eng && eng.selectedTokenId && Array.isArray(eng.tokens)
+                    ? eng.tokens.find(t => t.id === eng.selectedTokenId) : null);
+                const nextKey = target && target.id ? ('tok:' + target.id) : null;
+                const winNow = typeof document !== 'undefined' ? document.getElementById('seventh-sea-sheet-window') : null;
+                const blockedByUnsaved = !!(winNow && winNow.style.display !== 'none' && typeof mgr.hasPendingEdits === 'function' && mgr.hasPendingEdits() && nextKey && nextKey !== lastHeroSheetKey);
+
+                const ret = origOpen.apply(this, arguments);
+
+                if (!blockedByUnsaved && nextKey && nextKey !== lastHeroSheetKey) {
+                    lastHeroSheetKey = nextKey;
+                    if (typeof window.resetDice === 'function') {
+                        window.resetDice();
+                        try { window.dispatchEvent(new Event('s7-sequence-updated')); } catch (e) {}
+                    }
+                }
+                return ret;
+            };
+            wrappedOpen._vttS7RollIsoWrapped = true;
+            mgr.open = wrappedOpen;
+        }
+
+        if (mgr && typeof mgr.loadHeroData === 'function' && !mgr.loadHeroData._vttS7RollIsoWrapped) {
+            const origLoadHero = mgr.loadHeroData.bind(mgr);
+            const wrappedLoadHero = function (pcData, opts) {
+                const nextKey = 'detached:' + String((pcData && (pcData.id || pcData.name)) || Date.now());
+                const ret = origLoadHero.apply(this, arguments);
+                if (nextKey !== lastHeroSheetKey) {
+                    lastHeroSheetKey = nextKey;
+                    if (typeof window.resetDice === 'function') {
+                        window.resetDice();
+                    }
+                }
+                return ret;
+            };
+            wrappedLoadHero._vttS7RollIsoWrapped = true;
+            mgr.loadHeroData = wrappedLoadHero;
+        }
+
+        const bindCompendiumOpen = () => {
+            const comp = window.compendium;
+            if (!comp || typeof comp.open !== 'function' || comp.open._vttS7RollIsoWrapped) return;
+            let lastAntKey = null;
+            const origCompOpen = comp.open.bind(comp);
+            const wrappedCompOpen = function (statblockToDisplay = null) {
+                const eng = (typeof engine !== 'undefined' && engine) ? engine : window.engine;
+                const selId = (eng && eng.selectedTokenId) ? ('tok:' + eng.selectedTokenId) : '';
+                const sbName = (statblockToDisplay && statblockToDisplay.name) ? ('sb:' + statblockToDisplay.name) : '';
+                const nextKey = selId || sbName || 'empty';
+                const ret = origCompOpen.apply(this, arguments);
+                if (nextKey !== lastAntKey || !statblockToDisplay) {
+                    lastAntKey = nextKey;
+                    const box = typeof document !== 'undefined' ? document.getElementById('s7-antagonist-roll-results') : null;
+                    if (box) {
+                        box.innerHTML = '';
+                        box.style.display = 'none';
+                    }
+                }
+                return ret;
+            };
+            wrappedCompOpen._vttS7RollIsoWrapped = true;
+            comp.open = wrappedCompOpen;
+        };
+        bindCompendiumOpen();
+        if (typeof document !== 'undefined') {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bindCompendiumOpen);
+            } else {
+                setTimeout(bindCompendiumOpen, 0);
+            }
+        }
+    }
+
     const api = {
         classifySeventhSeaToken,
         getSeventhSeaTokenNetworkMeta,
         drawSeventhSeaTokenHpBar,
         applySeventhSeaWoundDelta,
         renderSeventhSeaTokenHealthControls,
-        attachToSeventhSeaAdapter
+        attachToSeventhSeaAdapter,
+        installSeventhSeaSheetRollIsolation
     };
 
     if (typeof window !== 'undefined') {
         window.seventhSeaTokenBar = api;
         attachToSeventhSeaAdapter();
+        installSeventhSeaSheetRollIsolation();
     }
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = api;
