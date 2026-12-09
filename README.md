@@ -130,6 +130,14 @@ Andr3a VTT può essere avviato opzionalmente come **Discord Activity** direttame
 - All'avvio nel canale vocale mostra automaticamente nome/avatar Discord e lo stato della stanza con due pulsanti: **🛡️ Entra come Master** e **⚔️ Entra come Giocatore** (nessun codice stanza da digitare, scelta PG automatica dalla campagna attiva).
 - Il traffico dentro Discord usa un micro-server WebSocket gratuito (Cloudflare Workers) collegato tramite *URL Mapping* `/discord-api`; la configurazione completa passo-passo è in `docs/GUIDA_DISCORD_SETUP.md`.
 
+### 3.4 Temi e skin grafiche (7 temi modulari)
+
+L'interfaccia include un **sistema modulare a 7 skin grafiche** (`css/skins.css` + `js/theme_skins.js`, 0 font esterni, 0 byte in rete, 0% CPU a riposo) selezionabile in tempo reale per singolo dispositivo dalla riga **🎨 Tema:** sotto l'intestazione DM, nella barra degli strumenti del Giocatore e nella Lobby Discord:
+- **🟣 Discord Pro** *(predefinita al primo avvio)* — grafite `#2b2d31` con accenti Blurple `#5865f2` e pannelli vetro morbido.
+- **⚙️ Standard** — zero override CSS: ripristina al 100% l'aspetto classico originale (`#252526`).
+- **🌑 Ossidiana & Oro**, **📜 Grimorio Mimic** *(schede mostro 5e su pergamena calda)*, **🔮 Arcano Astrale**, **🌲 Smeraldo Silvano** e **⚡ Minimal Tattico**.
+- La preferenza viene salvata in `localStorage` (`vtt_ui_skin`) e si sincronizza automaticamente tra Lobby Discord, Console DM e Schermo Giocatori sulla stessa origine; il Dock Destro mantiene sempre i cerchi colorati originali.
+
 ---
 
 ## 4. Campagne, sistemi di gioco e mappe salvate
@@ -473,7 +481,7 @@ Si apre con **📜 Mostro** dal pannello token o dal pulsante Compendio della li
 - **📥 Incolla JSON o testo:** incolla un JSON di un mostro, oppure seleziona e copia con il mouse il testo di una scheda da una pagina web (nome, Armor Class, Hit Points, caratteristiche, azioni...) e premi Ctrl+V. Il programma ripulisce i tag di formattazione interni e ripara anche i JSON tradotti automaticamente dal browser. Puoi aggiungere l'immagine del token trascinandola o incollandola con Ctrl+V.
 - **📚 Gruppi leggendari (effetti regionali):** alcuni JSON di mostri indicano solo il nome del proprio gruppo leggendario, senza il testo degli effetti regionali. Quel testo non è incluso nel programma: nella finestra di importazione premi **Carica file…** e scegli un tuo file `.json` dei gruppi leggendari (formato semplice del programma o formato “legendaryGroup”). Il file resta salvato solo nel tuo browser e va caricato una volta per ogni browser; **Rimuovi** lo cancella.
 - **🇮🇹 Traduci IT:** traduce la scheda con la terminologia ufficiale italiana della 5e.
-- **Tiri con un clic** su attacchi, danni e tiri salvezza della scheda. **👁️ Invia tiri ai Giocatori:** se disattivato, i tiri restano segreti per il Master.
+- **Tiri con un clic con selettore sticky `Norm / ✨ Vant / 💢 Svant`:** l'intestazione della creatura resta sempre fissa in cima durante lo scroll con la pillola di modalità tiro (`Norm`, `✨ Vant`, `💢 Svant`); tutti i tiri `1d20` (attacchi, iniziativa, tiri salvezza, abilità, caratteristiche) tirano `2d20` tenendo il migliore/peggiore in Chat, Toast e Dadi 3D, mentre i danni restano sempre normali. **👁️ Invia tiri ai Giocatori:** se disattivato, i tiri restano segreti per il Master.
 - **⚡ Assegna Token:** collega la scheda (con PV e CA) al token selezionato. **♟️ Crea Token:** crea subito un nuovo token, come **👹 Mostro** (numerato) o **🎭 PNG** (nome singolo), eventualmente **🙈 invisibile** ai giocatori.
 - Anche i giocatori hanno un compendio ridotto per le proprie creature evocate (ricerca, importazione, traduzione, assegnazione al token).
 
@@ -842,6 +850,14 @@ Andr3a VTT can optionally run as a **Discord Activity** directly inside a Discor
 - When launched in a voice channel it automatically reads each participant's Discord name/avatar and room status, offering **🛡️ Enter as GM** and **⚔️ Enter as Player** (no room code to type, automatic PC selector from the active campaign).
 - Inside Discord, traffic runs over a lightweight free WebSocket relay (Cloudflare Workers) mapped under `/discord-api`; full step-by-step setup instructions are in `docs/GUIDA_DISCORD_SETUP.md`.
 
+### 3.4 Interface themes & skins (7 modular skins)
+
+The interface includes a **modular 7-skin visual theme system** (`css/skins.css` + `js/theme_skins.js`, zero external fonts, 0 network bytes, 0% CPU at rest) selectable live per device from the **🎨 Theme:** row below the GM header, in the Player toolbar, and in the Discord Lobby:
+- **🟣 Discord Pro** *(default on first launch)* — graphite `#2b2d31` with Blurple `#5865f2` accents and soft glass panels.
+- **⚙️ Standard** — zero CSS overrides: restores the classic original interface (`#252526`) 100% identically.
+- **🌑 Obsidian Gold**, **📜 Mimic Grimoire** *(5e monster statblocks on warm parchment)*, **🔮 Astral Aether**, **🌲 Emerald Warden**, and **⚡ Tactical Slate**.
+- The chosen skin is saved locally in `localStorage` (`vtt_ui_skin`) and syncs automatically across Discord Lobby, GM Console, and Player Screen on the same origin; the right-hand Dock preserves its original coloured rings.
+
 ---
 
 ## 4. Campaigns, game systems and saved maps
@@ -1185,7 +1201,7 @@ Opened with **📜 Monster** from the token panel or the library's Compendium bu
 - **📥 Paste JSON or text:** paste a monster JSON, or select and copy a statblock's text from a web page with the mouse (name, Armor Class, Hit Points, abilities, actions...) and press Ctrl+V. The program strips internal formatting tags and also repairs JSON that was machine-translated by the browser. You can add the token image by dropping it or pasting it with Ctrl+V.
 - **📚 Legendary groups (regional effects):** some monster JSON files only name their legendary group, without the regional effects text. That text is not included in the program: in the import window press **Carica file…** and choose your own legendary groups `.json` file (the program's simple format or the “legendaryGroup” format). The file is saved only in your browser and must be loaded once per browser; **Rimuovi** deletes it.
 - **🇮🇹 Traduci IT:** translates the sheet into Italian using the official 5e terminology.
-- **One-click rolls** on the sheet's attacks, damage and saving throws. **👁️ Send rolls to players:** when off, rolls stay secret to the GM.
+- **One-click rolls with sticky `Norm / ✨ Adv / 💢 Dis` selector:** the creature header stays pinned at the top while scrolling with a roll-mode pill (`Norm`, `✨ Adv`, `💢 Dis`); all `1d20` checks (attacks, initiative, saving throws, skills, ability checks) roll `2d20` keeping highest/lowest across Chat, Toast and 3D Dice, while damage rolls always remain normal. **👁️ Send rolls to players:** when off, rolls stay secret to the GM.
 - **⚡ Assign Token:** links the sheet (with HP and AC) to the selected token. **♟️ Create Token:** immediately creates a new token, as **👹 Monster** (numbered) or **🎭 NPC** (single name), optionally **🙈 invisible** to players.
 - Players also have a reduced compendium for their own summoned creatures (search, import, translation, assigning to a token).
 
