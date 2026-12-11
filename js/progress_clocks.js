@@ -245,16 +245,16 @@
         const eng = getEng();
         c.autoRound = true;
         c.lastTickedRound = null;
+        if (is7thSeaTrackerActive()) {
+            // 7th Sea: nessun turno singolo e nessun skipFirstTick — avanza/scala subito a ogni clic su "Nuovo Round"
+            c.anchorTokenId = null;
+            c.anchorParticipantId = null;
+            c.anchorName = '';
+            c.s7SeenRound = null;
+            c.skipFirstTick = false;
+            return { anchoredTo: null, s7Round: true };
+        }
         if (eng && eng.initiative && eng.initiative.active) {
-            if (is7thSeaTrackerActive()) {
-                const s7r = (eng.initiative.s7 && eng.initiative.s7.round) || eng.initiative.round || 1;
-                c.anchorTokenId = null;
-                c.anchorParticipantId = null;
-                c.anchorName = '7th Sea Round';
-                c.s7SeenRound = s7r;
-                c.skipFirstTick = true;
-                return { anchoredTo: `Round ${s7r} (7th Sea)` };
-            }
             const parts = Array.isArray(eng.initiative.participants) ? eng.initiative.participants : [];
             const curIdx = (typeof eng.initiative.currentTurnIndex === 'number') ? eng.initiative.currentTurnIndex : 0;
             const curP = parts[curIdx] || null;
@@ -364,16 +364,10 @@
         let changedCamp = false;
         all.forEach(c => {
             if (!c || !c.autoRound) return;
-            if (c.skipFirstTick || (c.s7SeenRound !== null && c.s7SeenRound === finishedRound)) {
-                c.skipFirstTick = false;
-                c.s7SeenRound = null;
-                c.lastTickedRound = finishedRound;
-                if (c.scope === 'campaign') changedCamp = true;
-                else changedMap = true;
-                return;
-            }
             if (c.lastTickedRound === finishedRound) return;
             c.lastTickedRound = finishedRound;
+            c.skipFirstTick = false;
+            c.s7SeenRound = null;
             applyAutoTickOnClock(c);
             if (c.scope === 'campaign') changedCamp = true;
             else changedMap = true;
@@ -445,7 +439,7 @@
             });
         }
 
-        // 3) Hook non invasivo su 7th Sea Nuovo Round / Termina Sequenza (su #dm-tracker)
+        // 3) Hook non invasivo su 7th Sea Nuovo Round / Termina Sequenza (su #dm-tracker, in fase CAPTURE!)
         const trackerEl = document.getElementById('dm-tracker');
         if (trackerEl && !trackerEl._vttClocksS7Bound) {
             trackerEl._vttClocksS7Bound = true;
@@ -462,6 +456,11 @@
                             on7thSeaRoundAdvanced(beforeR);
                         }
                     }, 0);
+                } else if (cmd === 'start' || cmd === 'to-action') {
+                    // Nuova Sequenza d'Azione (Round 1): azzera lastTickedRound sugli orologi già agganciati
+                    getAllClocks().forEach(c => {
+                        if (c && c.autoRound) c.lastTickedRound = null;
+                    });
                 } else if (cmd === 'end') {
                     setTimeout(() => {
                         if (!eng || !eng.initiative || !eng.initiative.active) {
@@ -469,7 +468,7 @@
                         }
                     }, 0);
                 }
-            });
+            }, true); // capture = true: legge S.round PRIMA che #s7-seq-bar esegua newRound()
         }
 
         // Supporto anche per chiamate dirette a window.seventhSeaInitiative._newRound (es. test)
@@ -531,7 +530,7 @@
         if (c.autoRound) {
             note = c.anchorName
                 ? ` · 🔁 ${c.anchorName}`
-                : ` · 🔁 ${tr('Fine Round')}`;
+                : ` · 🔁 ${is7thSeaTrackerActive() ? tr('Nuovo Round') : tr('Fine Round')}`;
         }
         toast(`⏱️ "${c.title}" (${c.segments} ${tr('spicchi')}${note})`);
         return c;
@@ -589,7 +588,9 @@
             toast(`⏸️ "${c.title}": ${tr('aggancio Iniziativa disattivato')}`);
         } else {
             const info = armClockToCurrentInitiative(c);
-            if (info && info.anchoredTo) {
+            if (info && info.s7Round) {
+                toast(`🔁 "${c.title}": ${tr('avanza/scala a ogni Nuovo Round (7th Sea)')}`);
+            } else if (info && info.anchoredTo) {
                 toast(`🔁 "${c.title}" ${tr('agganciato al turno di')} ${info.anchoredTo}`);
             } else {
                 toast(`🔁 "${c.title}": ${tr('avanza in automatico a fine Round')}`);
@@ -940,7 +941,7 @@
                     autoTag.textContent = '🔁';
                     autoTag.title = c.anchorName
                         ? `${tr('Agganciato al turno di')} ${c.anchorName}`
-                        : tr('Avanza in automatico a fine Round');
+                        : (is7thSeaTrackerActive() ? tr('Avanza/scala a ogni Nuovo Round (7th Sea)') : tr('Avanza in automatico a fine Round'));
                     tags.appendChild(autoTag);
                 }
                 med.appendChild(tags);
@@ -961,10 +962,10 @@
             meta.innerHTML = `<span>${isCd ? '⏳' : '📈'} <strong>${c.value}/${c.segments}</strong></span>`;
             med.appendChild(meta);
 
-            if (dm && c.autoRound && c.anchorName) {
+            if (dm && c.autoRound && (c.anchorName || is7thSeaTrackerActive())) {
                 const anc = document.createElement('div');
                 anc.className = 'vtt-clock-anchor';
-                anc.textContent = `🔁 ${c.anchorName}`;
+                anc.textContent = `🔁 ${c.anchorName || tr('Nuovo Round')}`;
                 med.appendChild(anc);
             }
 
@@ -987,7 +988,9 @@
                 btns.appendChild(mk(isCd ? '⏳' : '+', isCd ? tr('Scala −1') : tr('Avanza +1'), () => stepClock(c.id, +1), '', 'plus'));
                 btns.appendChild(mk('↺', tr('Ripristina orologio'), () => resetClock(c.id), '', 'reset'));
                 btns.appendChild(mk(c.isPublic ? '👁️' : '🔒', c.isPublic ? tr('Visibile a tutti — clicca per Solo DM') : tr('Solo DM — clicca per mostrare a tutti'), () => toggleVisibility(c.id), '', 'vis'));
-                btns.appendChild(mk('🔁', c.autoRound ? tr('Scollega dal turno di Iniziativa') : tr('Aggancia al turno corrente di Iniziativa'), () => toggleAutoRound(c.id), c.autoRound ? 'auto-active' : '', 'auto'));
+                btns.appendChild(mk('🔁', c.autoRound
+                    ? (is7thSeaTrackerActive() ? tr('Scollega dal Nuovo Round (7th Sea)') : tr('Scollega dal turno di Iniziativa'))
+                    : (is7thSeaTrackerActive() ? tr('Aggancia al Nuovo Round (7th Sea)') : tr('Aggancia al turno corrente di Iniziativa')), () => toggleAutoRound(c.id), c.autoRound ? 'auto-active' : '', 'auto'));
 
                 med.appendChild(btns);
             } else {
@@ -1037,7 +1040,7 @@
                 <div style="min-width: 0; flex: 1;">
                     <div style="font-size: 11.5px; font-weight: bold; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${esc(c.title)}">${esc(c.title)}</div>
                     <div style="font-size: 9.5px; color: #9ca6c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        ${isCd ? '⏳' : '📈'} ${c.value}/${c.segments} · ${c.scope === 'campaign' ? '🌍' : '🗺️'} · ${c.isPublic ? '👥' : '🔒 DM'}${c.autoRound ? (' · 🔁 ' + esc(c.anchorName || tr('Round'))) : ''}
+                        ${isCd ? '⏳' : '📈'} ${c.value}/${c.segments} · ${c.scope === 'campaign' ? '🌍' : '🗺️'} · ${c.isPublic ? '👥' : '🔒 DM'}${c.autoRound ? (' · 🔁 ' + esc(c.anchorName || (is7thSeaTrackerActive() ? tr('Nuovo Round') : tr('Round')))) : ''}
                     </div>
                 </div>
             `;
@@ -1058,7 +1061,9 @@
             right.appendChild(mk('−', '#262d3f', '#e2e8f0', tr('Indietro'), () => stepClock(c.id, -1)));
             right.appendChild(mk(isCd ? '⏳' : '+', '#262d3f', '#fde68a', isCd ? tr('Scala −1') : tr('Avanza +1'), () => stepClock(c.id, +1)));
             right.appendChild(mk('↺', '#262d3f', '#bae6fd', tr('Ripristina orologio'), () => resetClock(c.id)));
-            right.appendChild(mk('🔁', c.autoRound ? '#78350f' : '#262d3f', c.autoRound ? '#fde68a' : '#94a3b8', c.autoRound ? tr('Scollega dal turno di Iniziativa') : tr('Aggancia al turno corrente di Iniziativa'), () => toggleAutoRound(c.id)));
+            right.appendChild(mk('🔁', c.autoRound ? '#78350f' : '#262d3f', c.autoRound ? '#fde68a' : '#94a3b8', c.autoRound
+                ? (is7thSeaTrackerActive() ? tr('Scollega dal Nuovo Round (7th Sea)') : tr('Scollega dal turno di Iniziativa'))
+                : (is7thSeaTrackerActive() ? tr('Aggancia al Nuovo Round (7th Sea)') : tr('Aggancia al turno corrente di Iniziativa')), () => toggleAutoRound(c.id)));
             right.appendChild(mk(c.isPublic ? '👁️' : '🔒', c.isPublic ? '#163b47' : '#3b1757', '#fff', c.isPublic ? tr('Visibile a tutti — clicca per Solo DM') : tr('Solo DM — clicca per mostrare a tutti'), () => toggleVisibility(c.id)));
             right.appendChild(mk('✕', '#4a1c1c', '#fca5a5', tr('Elimina orologio'), () => deleteClock(c.id)));
 

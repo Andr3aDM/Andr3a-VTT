@@ -313,7 +313,7 @@ Strumento leggero per tracciare rituali, inseguimenti, allarmi e conti alla rove
 
 - **Medaglioni SVG spostabili ovunque:** fino a 8 orologi (`4 / 6 / 8 / 12` spicchi) con ghiera dorata tematica e scelta del colore, trascinabili liberamente sia sulla **Mappa Tattica** sia sopra la **Modalità Scena**. Anche i **Giocatori** possono spostare i medaglioni sul proprio schermo (restando in sola lettura, senza alterare gli altri dispositivi né il valore); gli orologi **🔒 Solo DM** non vengono mai inviati in rete.
 - **Doppia modalità:** **📈 Progresso (`0 → N`)** oppure **⏳ Conto alla Rovescia (`N → 0`)** con pulsazione d'allerta al completamento o sull'ultimo spicchio. Sul medaglione del Master trovi clic sinistro (`+1`), clic destro (`−1`) e i pulsanti rapidi **`−`**, **`+`/`⏳`**, **`↺` (ripristina)**, **`👁️`/`🔒`** e **`🔁`**.
-- **Aggancio al turno di Iniziativa (`🔁`):** premendo `🔁` durante un combattimento (es. nel turno di un personaggio), l'orologio si ancora a quel turno e avanza/scala automaticamente **al termine del prossimo turno di quel personaggio** (come le auree e gli effetti a tempo; su 7th Sea avanza al *Nuovo Round*).
+- **Aggancio al turno di Iniziativa (`🔁`):** premendo `🔁` su uno o più orologi durante un combattimento 5e, ciascuno si ancora al turno corrente e avanza/scala automaticamente **al termine del prossimo turno di quel personaggio** (come le auree e gli effetti a tempo). Su **7th Sea**, solo gli orologi agganciati con `🔁` avanzano o scalano subito a ogni clic su **🔄 Nuovo Round** (tutti gli altri restano fermi); premendo **⏹ Termina Sequenza** si scollegano automaticamente restando visibili e modificabili/cancellabili a mano.
 - **Salvataggio flessibile:** scegli per singolo orologio se salvarlo sulla **🗺️ Mappa** o sull'intera **🌍 Campagna** (così attraversa più mappe, es. *Allerta della Città*).
 
 ---
@@ -1034,7 +1034,7 @@ Lightweight vector tool for tracking rituals, chases, alarms and countdowns acro
 
 - **Freely draggable SVG medallions:** up to 8 clocks (`4 / 6 / 8 / 12` segments) with a golden thematic bezel and colour picker, draggable anywhere over both the **Tactical Map** and **Scene Mode**. **Players** can also drag medallions locally on their own screen (strictly read-only, never affecting other devices or the clock's value); **🔒 GM Only** clocks are never sent over the network.
 - **Dual mode:** **📈 Progress (`0 → N`)** or **⏳ Countdown (`N → 0`)** with a pulsing alert when completed or on the last segment. On the GM's medallion you get left-click (`+1`), right-click (`−1`) and quick buttons **`−`**, **`+`/`⏳`**, **`↺` (reset)**, **`👁️`/`🔒`** and **`🔁`**.
-- **Initiative turn hook (`🔁`):** clicking `🔁` during combat (e.g. on a character's turn) anchors the clock to that turn so it advances/counts down automatically **at the end of that character's next turn** (matching timed auras and effects; in 7th Sea it ticks on *New Round*).
+- **Initiative turn hook (`🔁`):** clicking `🔁` on one or more clocks during 5e combat anchors each one to the current turn so it advances/counts down automatically **at the end of that character's next turn** (matching timed auras and effects). In **7th Sea**, only clocks hooked with `🔁` advance or count down immediately on every **🔄 New Round** click (unhooked clocks stay untouched); pressing **⏹ End Sequence** automatically unhooks them while keeping them visible and manually editable/deletable.
 - **Flexible persistence:** choose per clock whether to save it on the **🗺️ Map** or across the whole **🌍 Campaign** (e.g. *City Alert*).
 
 ---
