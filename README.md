@@ -211,7 +211,8 @@ Pannello **🗺️ Mappa & Griglia**.
 
 La parte sinistra della Console del Master è progettata per lasciare tutto il pannello **Token Selezionato** visibile senza dover scorrere la pagina:
 
-- **Intestazione compatta su 1 riga:** `Andr3a VTT 1.5`, pulsante lingua **🇮🇹 IT / 🇬🇧 EN** e link compatto **☕ Ko-fi**.
+- **Intestazione compatta su 1 riga:** `Andr3a VTT 1.5`, pulsante **◀ Riduci**, pulsante lingua **🇮🇹 IT / 🇬🇧 EN** e link compatto **☕ Ko-fi**.
+- **Riduzione a icona della sidebar Master (`◀ Riduci`):** comprime la barra laterale da 326 px a una **mini-striscia verticale da 40 px** (stato salvato nel browser), liberando **+286 px** di larghezza immediata per la mappa tattica e lasciando sempre a 1 clic le scorciatoie **▶** (Espandi), **⚔️ Tracker Iniziativa**, **🧙 Scheda PG**, **📜 Scheda Mostro** e **ℹ️ Crediti**.
 - **⚔️ Tracker Iniziativa** subito sotto, seguito dalla barra dello strumento attivo (**🛠️ …**) con il **selettore di layout** (salvato automaticamente nel browser):
   - **📐 Barra Icone (predefinito):** i 10 strumenti base e le 4 azioni rapide (Nebbia e Pulizia Disegni) stanno in una barra verticale sottile (46 px) fissa sul bordo sinistro, sempre a un clic.
   - **📋 Con Testo:** gli stessi strumenti compaiono in una griglia compatta a 2 colonne con **icona + etichetta leggibile** subito sotto il Tracker, liberando 46 px in larghezza per la mappa. La griglia resta sempre aperta anche quando selezioni o cambi token, e può essere arrotolata o srotolata in qualsiasi momento con il pulsante manuale **▴ Riduci / ▾ Apri**.
@@ -931,7 +932,8 @@ In **👥 Gestione Party** enter the players' names. These names are used to ass
 
 The left side of the GM Console is designed so the **Selected Token** panel fits on screen without scrolling:
 
-- **Single-row compact header:** `Andr3a VTT 1.5`, **🇮🇹 IT / 🇬🇧 EN** language toggle and compact **☕ Ko-fi** button.
+- **Single-row compact header:** `Andr3a VTT 1.5`, **◀ Collapse** button, **🇮🇹 IT / 🇬🇧 EN** language toggle and compact **☕ Ko-fi** button.
+- **Collapsible GM sidebar (`◀ Collapse`):** folds the 326 px sidebar down to a **40 px vertical mini-strip** (state persisted in the browser), freeing **+286 px** of extra map width while keeping **▶** (Expand), **⚔️ Initiative Tracker**, **🧙 PC Sheet**, **📜 Monster Statblock** and **ℹ️ Credits** one click away.
 - **⚔️ Initiative Tracker** right below, followed by the active-tool bar (**🛠️ …**) with the **layout selector** (saved automatically in the browser):
   - **📐 Icon Rail (default):** the 10 base tools and 4 quick Fog/Clear actions sit in a slim 46 px vertical rail on the left edge, always one click away.
   - **📋 With Labels:** the exact same tools move into a compact 2-column grid with **icon + readable label** right under the Tracker, freeing 46 px of extra map width. The grid always stays open even when selecting or switching tokens, and can be collapsed or expanded manually at any time with **▴ Collapse / ▾ Expand**.
